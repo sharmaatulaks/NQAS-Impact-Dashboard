@@ -1,0 +1,3322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NQAS Certification Impact Analytics Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script
+    src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0f3c6e;
+      --blue: #1d4ed8;
+      --sky: #0284c7;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --purple: #7c3aed;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --radius: 14px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tricolor {
+      height: 5px;
+      background: linear-gradient(90deg, #f97316 0%, #f97316 33%, #0284c7 33%, #0284c7 66%, #059669 66%, #059669 100%);
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+
+    .header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #eff6ff;
+      color: var(--navy);
+      border: 1px solid #bfdbfe;
+    }
+
+    .sync-pill.demo {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1e40af;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .btn-green:hover:not(:disabled) {
+      background: #047857;
+    }
+
+    .btn-navy {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .btn-danger-outline {
+      background: #fff;
+      border-color: #fecaca;
+      color: var(--red);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-right: 4px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    .date-input {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--blue);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+    }
+
+    .kpi-card.green {
+      border-top-color: var(--green);
+    }
+
+    .kpi-card.amber {
+      border-top-color: var(--amber);
+    }
+
+    .kpi-card.purple {
+      border-top-color: var(--purple);
+    }
+
+    .kpi-card.navy {
+      border-top-color: var(--navy);
+    }
+
+    .kpi-card.sky {
+      border-top-color: var(--sky);
+    }
+
+    .kpi-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .delta-pos {
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .delta-neg {
+      color: var(--red);
+      font-weight: 800;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      flex: 1 1 160px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .chart-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .chart-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      transition: box-shadow 0.18s ease;
+    }
+
+    .chart-card:hover {
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    .chart-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .chart-switch {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .chart-sw-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .chart-sw-btn.active {
+      background: var(--navy);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(15, 60, 110, 0.25);
+    }
+
+    .chart-card h3 {
+      margin: 0 0 4px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .chart-card .chart-sub {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+
+    .chart-box.tall {
+      height: 540px;
+    }
+
+    .chart-box.xl {
+      height: 680px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      background: #fff;
+    }
+
+    th {
+      background: var(--navy);
+      color: #fff;
+      text-align: left;
+      padding: 9px 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 8px 11px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-green {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-amber {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-blue {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .badge-red {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .admin-panel {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 820px) {
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .text-input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      background: #fff;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 400px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+
+    .banner-msg {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .banner-ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .banner-err {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+
+      body {
+        background: #fff;
+      }
+
+      .panel,
+      .chart-card,
+      .kpi-card {
+        break-inside: avoid;
+        box-shadow: none;
+      }
+    }
+
+    .admin-pdf-bar {
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+      border: 1.5px solid #93c5fd;
+      border-radius: var(--radius);
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(15, 60, 110, 0.06);
+    }
+
+    .admin-pdf-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-pdf-master {
+      background: #0f3c6e;
+      color: #ffffff;
+      border: 1px solid #0f3c6e;
+    }
+
+    .btn-pdf-patient {
+      background: #059669;
+      color: #ffffff;
+      border: 1px solid #059669;
+    }
+
+    .btn-pdf-staff {
+      background: #4f46e5;
+      color: #ffffff;
+      border: 1px solid #4f46e5;
+    }
+
+    /* ─── EDITABLE HTML REPORT VIEWER & EDITOR ─── */
+    .re-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(15, 23, 42, 0.72);
+      overflow-y: auto;
+      padding: 0 12px 40px;
+    }
+    .re-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      max-width: 980px;
+      margin: 0 auto 14px;
+      background: #0f3c6e;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 0 0 12px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+    }
+    .re-paper {
+      max-width: 980px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+      overflow: hidden;
+      color: #0f172a;
+    }
+    .re-header-band {
+      background: #0f3c6e;
+      color: #ffffff;
+      padding: 16px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .re-dev-badge {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 6px 11px;
+    }
+    .re-dev-badge img {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #ffffff;
+    }
+    .re-body {
+      padding: 20px 24px 26px;
+    }
+    .re-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 720px) {
+      .re-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .re-kpi-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-top: 3px solid #0f3c6e;
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .re-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2px solid #dbeafe;
+      padding-bottom: 4px;
+      margin: 18px 0 10px;
+    }
+    .re-sec-head h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f3c6e;
+    }
+    .re-story-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid #1d4ed8;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .re-story-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .re-story-item {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #1e293b;
+    }
+    .re-story-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .re-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .re-table th {
+      background: #0f3c6e;
+      color: #ffffff;
+      text-align: left;
+      padding: 7px 9px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .re-table td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 7px 9px;
+      vertical-align: top;
+    }
+    .re-table tr:nth-child(even) td { background: #f8fafc; }
+    .re-del-btn {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #dc2626;
+      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .re-mini-btn {
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    [contenteditable="true"]:focus {
+      outline: 2px solid #60a5fa;
+      background: #fefce8;
+      border-radius: 4px;
+    }
+    .re-signoff-grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 14px 16px;
+      page-break-inside: avoid;
+    }
+    .re-sign-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #334155;
+    }
+    .re-sign-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f3c6e;
+      margin-bottom: 18px;
+    }
+    .re-sign-line {
+      border-bottom: 1px solid #64748b;
+      height: 16px;
+      font-size: 10.5px;
+      color: #64748b;
+    }
+    .re-doc-footer {
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #475569;
+    }
+    @media print {
+      body.report-editor-open > *:not(#reportEditorOverlay) { display: none !important; }
+      body.report-editor-open #reportEditorOverlay {
+        position: static;
+        background: #ffffff;
+        padding: 0;
+        overflow: visible;
+      }
+      body.report-editor-open .re-paper {
+        box-shadow: none;
+        border-radius: 0;
+        max-width: 100%;
+      }
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .container {
+      width: 100%;
+      flex: 1;
+    }
+    .header-logo {
+      height: 46px;
+      width: auto;
+      max-width: 100px;
+      object-fit: contain;
+      flex-shrink: 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+    .site-footer {
+      background: #ffffff;
+      border-top: 2px solid #cbd5e1;
+      padding: 14px 16px;
+      margin-top: auto;
+      text-align: center;
+    }
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0;
+    }
+    .footer-logo {
+      height: 26px;
+      width: 26px;
+      object-fit: contain;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="tricolor"></div>
+  <div class="container">
+    <!-- HEADER -->
+    <header class="header-card">
+      <div class="brand">
+        <img src="./abdm-logo.jpg" alt="ABDM Logo" class="header-logo" onerror="this.src=PMU_ABDM_LOGO_B64">
+        <div>
+          <h1>NQAS Certification Impact Analytics</h1>
+          <p>U.T. of Dadra and Nagar Haveli and Daman &amp; Diu &middot; Developed by PMU, ABDM</p>
+        </div>
+      </div>
+
+      <div class="header-right no-print">
+        <span id="syncStatusPill" class="sync-pill demo">
+          <i class="fa-solid fa-clock"></i>
+          <span id="syncStatusText">Sample Preview Mode</span>
+        </span>
+        <button id="adminRefreshBtn" type="button" class="btn btn-green hidden" onclick="refreshFromGoogleSheet()">
+          <i class="fa-solid fa-rotate"></i> Refresh Data from Sheet
+        </button>
+        <button id="adminCfgToggleBtn" type="button" class="btn btn-outline hidden" onclick="toggleAdminSettings()">
+          <i class="fa-solid fa-sliders"></i> Sheet Settings
+        </button>
+        <button type="button" class="btn btn-outline" onclick="window.print()">
+          <i class="fa-solid fa-print"></i> Print
+        </button>
+        <button id="adminLoginBtn" type="button" class="btn btn-navy" onclick="openAdminModal()">
+          <i class="fa-solid fa-lock"></i> Admin Login
+        </button>
+        <button id="adminLogoutBtn" type="button" class="btn btn-danger-outline hidden" onclick="adminLogout()">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- ADMIN SETTINGS PANEL (ADMIN ONLY) -->
+    <section id="adminSettingsPanel" class="admin-panel hidden no-print">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <strong style="color:var(--navy); font-size:14px;">
+          <i class="fa-solid fa-shield-halved"></i> Admin Google Sheet Snapshot Connection
+        </strong>
+        <span style="font-size:12px; color:#334155;">Public visitors only read the cached Google Drive snapshot. Sheet
+          refreshes happen only when you click <strong>Refresh Data from Sheet</strong>.</span>
+      </div>
+
+      <div class="admin-grid">
+        <div>
+          <label class="filter-label" for="inpWebAppUrl">Google Apps Script Web App URL</label>
+          <input id="inpWebAppUrl" class="text-input" type="url"
+            placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <div>
+          <label class="filter-label" for="inpAdminSecret">Apps Script Admin Secret Key</label>
+          <input id="inpAdminSecret" class="text-input" type="password" placeholder="Admin@2026">
+        </div>
+        <div>
+          <label class="filter-label" for="inpQ52Key">Q52 NQAS Areas of Concern Key</label>
+          <select id="inpQ52Key" class="text-input">
+            <option value="8">8 Areas (PHC / AAM-PHC / DH)</option>
+            <option value="6">6 Areas (SHC / AAM-SHC)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-primary" onclick="saveAdminSettingsAndRefresh()">
+          <i class="fa-solid fa-floppy-disk"></i> Save &amp; Refresh from Google Sheet
+        </button>
+        <button type="button" class="btn btn-outline" onclick="loadDemoData()">
+          <i class="fa-solid fa-vial"></i> Load Sample Preview Data
+        </button>
+      </div>
+      <div id="adminMsgBanner" class="banner-msg hidden"></div>
+    </section>
+
+    <!-- ADMIN-ONLY AUTHORITY REPORTS (OPENS EDITABLE HTML -> 1-CLICK PDF) -->
+    <section id="adminPdfBar" class="admin-pdf-bar hidden no-print">
+      <div style="display:flex; flex-direction:column; gap:2px;">
+        <strong style="color:var(--navy); font-size:13.5px; display:flex; align-items:center; gap:7px;">
+          <i class="fa-solid fa-file-pen" style="color:#dc2626;"></i>
+          <span>Higher-Authority NQAS Reports (Editable HTML &rarr; Download PDF)</span>
+        </strong>
+        <span id="pdfScopeNote" style="font-size:11.5px; color:#475569; font-weight:600;">
+          Respects active Period &amp; Cohort filters &bull; Edit, add or delete any rows before downloading PDF
+        </span>
+      </div>
+      <div class="admin-pdf-actions">
+        <button id="btnPdfMaster" type="button" class="btn btn-pdf-master" onclick="openEditableReport('master')">
+          <i class="fa-solid fa-file-lines"></i> Master Executive Story
+        </button>
+        <button id="btnPdfPatient" type="button" class="btn btn-pdf-patient" onclick="openEditableReport('patient')">
+          <i class="fa-solid fa-user-check"></i> Patient &amp; Zero-OOPE
+        </button>
+        <button id="btnPdfStaff" type="button" class="btn btn-pdf-staff" onclick="openEditableReport('staff')">
+          <i class="fa-solid fa-user-doctor"></i> Staff Competency &amp; BMW
+        </button>
+      </div>
+    </section>
+
+    <!-- FILTER BAR (CLIENT-SIDE OVER SNAPSHOT — ZERO SERVER LOAD) -->
+    <section class="panel no-print">
+      <div class="filter-bar">
+        <div class="filter-group">
+          <span class="filter-label">Period:</span>
+          <button type="button" class="pill-btn active" data-period="all" onclick="setPeriod('all')">All Time</button>
+          <button type="button" class="pill-btn" data-period="month" onclick="setPeriod('month')">This Month</button>
+          <button type="button" class="pill-btn" data-period="7d" onclick="setPeriod('7d')">Last 7 Days</button>
+          <button type="button" class="pill-btn" data-period="today" onclick="setPeriod('today')">Today</button>
+          <button type="button" class="pill-btn" data-period="custom" onclick="setPeriod('custom')">Custom</button>
+          <span id="customDateWrap" class="hidden" style="display:inline-flex; gap:6px; align-items:center;">
+            <input id="inpStartDate" type="date" class="date-input" onchange="applyFilters()">
+            <span style="font-size:12px; color:var(--muted);">to</span>
+            <input id="inpEndDate" type="date" class="date-input" onchange="applyFilters()">
+          </span>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">Cohort:</span>
+          <button type="button" class="pill-btn active" data-cohort="all" onclick="setCohort('all')">All</button>
+          <button type="button" class="pill-btn" data-cohort="A" onclick="setCohort('A')">Patients (Sec A)</button>
+          <button type="button" class="pill-btn" data-cohort="B" onclick="setCohort('B')">Staff (Sec B)</button>
+          <span id="filterSummaryBadge" style="font-size:12px; font-weight:700; color:var(--navy); margin-left:6px;">0
+            Responses</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 KPI SUMMARY CARDS -->
+    <section class="kpi-grid">
+      <div class="kpi-card navy">
+        <div class="kpi-title">Total Responses</div>
+        <div id="kpiTotal" class="kpi-val">0</div>
+        <div id="kpiTotalSub" class="kpi-sub">0 Patients · 0 Staff</div>
+      </div>
+      <div class="kpi-card blue">
+        <div class="kpi-title">Patient Overall Quality (After)</div>
+        <div id="kpiPatQual" class="kpi-val">—</div>
+        <div id="kpiPatQualSub" class="kpi-sub">Q27 Mean (/5.0)</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-title">Zero Out-of-Pocket Expense</div>
+        <div id="kpiOope" class="kpi-val">—</div>
+        <div id="kpiOopeSub" class="kpi-sub">Q28 Free Drugs &amp; Tests</div>
+      </div>
+      <div class="kpi-card sky">
+        <div class="kpi-title">Patient Recommendation Rate</div>
+        <div id="kpiRecommend" class="kpi-val">—</div>
+        <div id="kpiRecommendSub" class="kpi-sub">Q35 Recommend · Q34 Better</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-title">Staff Quality &amp; Job Score</div>
+        <div id="kpiStaffQual" class="kpi-val">—</div>
+        <div id="kpiStaffQualSub" class="kpi-sub">Q31 Quality · Q32 Job Sat.</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-title">Staff Knowledge Score</div>
+        <div id="kpiKnowledge" class="kpi-val">—</div>
+        <div id="kpiKnowledgeSub" class="kpi-sub">6 MCQs (BMW / Hand Hygiene / NQAS)</div>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="tabs no-print">
+      <button id="tabBtnOverview" type="button" class="tab-btn active" onclick="switchView('overview')">
+        <i class="fa-solid fa-chart-pie"></i> Overview &amp; Demographics
+      </button>
+      <button id="tabBtnPatient" type="button" class="tab-btn" onclick="switchView('patient')">
+        <i class="fa-solid fa-user-check"></i> Patient Impact (Before vs After)
+      </button>
+      <button id="tabBtnStaff" type="button" class="tab-btn" onclick="switchView('staff')">
+        <i class="fa-solid fa-user-doctor"></i> Staff Impact &amp; Knowledge
+      </button>
+      <button id="tabBtnFeedback" type="button" class="tab-btn hidden" onclick="switchView('feedback')">
+        <i class="fa-solid fa-comments"></i> Open Feedback (Admin Only)
+      </button>
+    </nav>
+
+    <!-- VIEW 1: OVERVIEW -->
+    <div id="viewOverview">
+      <div class="chart-grid-2">
+        <div class="chart-card">
+          <div class="chart-head-row">
+            <div>
+              <h3>Response Trend Over Time</h3>
+              <p class="chart-sub" style="margin-bottom:0;">Daily submissions split by Patients (Sec A) and Hospital
+                Staff (Sec B)</p>
+            </div>
+            <div class="chart-switch no-print">
+              <button type="button" class="chart-sw-btn active" data-chart="trend" data-mode="area"
+                onclick="setChartMode('trend','area',this)">Smooth Area</button>
+              <button type="button" class="chart-sw-btn" data-chart="trend" data-mode="bar"
+                onclick="setChartMode('trend','bar',this)">Bars</button>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chTrend"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-head-row">
+            <div>
+              <h3>Perceived Hospital Change After NQAS (Q34)</h3>
+              <p class="chart-sub" style="margin-bottom:0;">Patient rating compared with before NQAS certification</p>
+            </div>
+            <div class="chart-switch no-print">
+              <button type="button" class="chart-sw-btn active" data-chart="patChange" data-mode="doughnut"
+                onclick="setChartMode('patChange','doughnut',this)">Doughnut</button>
+              <button type="button" class="chart-sw-btn" data-chart="patChange" data-mode="polarArea"
+                onclick="setChartMode('patChange','polarArea',this)">Polar</button>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chPatChange"></canvas></div>
+        </div>
+      </div>
+
+      <div class="chart-grid-2">
+        <div class="chart-card">
+          <h3>Services Used by Patients (Q6)</h3>
+          <p class="chart-sub">Multi-select AAM services utilized during visits</p>
+          <div class="chart-box"><canvas id="chServices"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-head-row">
+            <div>
+              <h3>Patient Demographics &amp; Next-Visit Preference</h3>
+              <p class="chart-sub" style="margin-bottom:0;">Urban/Rural split &amp; where patients prefer to go for next
+                illness (Q36)</p>
+            </div>
+            <div class="chart-switch no-print">
+              <button type="button" class="chart-sw-btn active" data-chart="demo" data-mode="polarArea"
+                onclick="setChartMode('demo','polarArea',this)">Polar</button>
+              <button type="button" class="chart-sw-btn" data-chart="demo" data-mode="bar"
+                onclick="setChartMode('demo','bar',this)">Bars</button>
+            </div>
+          </div>
+          <div class="chart-box"><canvas id="chPatDemoPref"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: PATIENT IMPACT (SECTION A) -->
+    <div id="viewPatient" class="hidden">
+      <div class="chart-card" style="margin-bottom:14px;">
+        <div class="chart-head-row">
+          <div>
+            <h3>Section A: Patient Ratings — Before vs. After NQAS (19 Dimensions, Q9–Q27)</h3>
+            <p class="chart-sub" style="margin-bottom:0;">Scale 1 (Very poor) to 5 (Very good). Switch between Grouped
+              Bars and Radar Spider Web.</p>
+          </div>
+          <div class="chart-switch no-print">
+            <button type="button" class="chart-sw-btn active" data-chart="patBA" data-mode="bar"
+              onclick="setChartMode('patBA','bar',this)">Grouped Bars</button>
+            <button type="button" class="chart-sw-btn" data-chart="patBA" data-mode="radar"
+              onclick="setChartMode('patBA','radar',this)">Radar Spider</button>
+          </div>
+        </div>
+        <div class="chart-box xl"><canvas id="chPatBeforeAfter"></canvas></div>
+      </div>
+
+      <div class="chart-grid-2">
+        <div class="chart-card">
+          <h3>Patient Awareness, Consent &amp; Rights (Q29–Q33)</h3>
+          <p class="chart-sub">Percentage answering Yes across schemes, consent, service info, complaint box, and
+            referral</p>
+          <div class="chart-box"><canvas id="chPatRights"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Dimension-Wise Improvement Table (Q9–Q27)</h3>
+          <p class="chart-sub">Sorted by highest improvement (+Δ) from Before to After NQAS</p>
+          <div class="table-wrap" style="max-height:290px; overflow-y:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Service Dimension</th>
+                  <th>Before Mean</th>
+                  <th>After Mean</th>
+                  <th>Δ Gain</th>
+                </tr>
+              </thead>
+              <tbody id="tblPatDeltaBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: STAFF IMPACT & KNOWLEDGE (SECTION B) -->
+    <div id="viewStaff" class="hidden">
+      <div class="chart-card" style="margin-bottom:14px;">
+        <div class="chart-head-row">
+          <div>
+            <h3>Section B: Workplace &amp; Quality — Before vs. After NQAS (25 Dimensions, Q8–Q32)</h3>
+            <p class="chart-sub" style="margin-bottom:0;">Staff ratings before vs. after NQAS certification across SOPs,
+              PPE, BMW, safety, workload, and satisfaction.</p>
+          </div>
+          <div class="chart-switch no-print">
+            <button type="button" class="chart-sw-btn active" data-chart="staffBA" data-mode="bar"
+              onclick="setChartMode('staffBA','bar',this)">Grouped Bars</button>
+            <button type="button" class="chart-sw-btn" data-chart="staffBA" data-mode="radar"
+              onclick="setChartMode('staffBA','radar',this)">Radar Spider</button>
+          </div>
+        </div>
+        <div class="chart-box xl"><canvas id="chStaffBeforeAfter"></canvas></div>
+      </div>
+
+      <div class="chart-grid-2">
+        <div class="chart-card">
+          <h3>NQAS Impact Statements Mean Score (Q33–Q46)</h3>
+          <p class="chart-sub">Agreement scale 1 (Strongly disagree) to 5 (Strongly agree)</p>
+          <div class="chart-box tall"><canvas id="chStaffImpact"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Staff Knowledge Score (Q47–Q52)</h3>
+          <p class="chart-sub">% Correct per MCQ across BMW segregation, WHO 5 Moments, Hand Rub time, and NQAS Areas of
+            Concern</p>
+          <div class="chart-box" style="height:260px;"><canvas id="chStaffQuiz"></canvas></div>
+          <div style="margin-top:14px;">
+            <h3 style="margin-bottom:8px;">Knowledge &amp; Role-Specific Highlights</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Category / Metric</th>
+                    <th>Result</th>
+                  </tr>
+                </thead>
+                <tbody id="tblStaffRoleBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 4: OPEN FEEDBACK (ADMIN ONLY) -->
+    <div id="viewFeedback" class="hidden">
+      <div class="chart-card">
+        <div
+          style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;">Open-Text Qualitative Feedback (Admin Only)</h3>
+            <p class="chart-sub" style="margin:2px 0 0;">Responses to Q37–Q38 (Patients) &amp; Q57–Q59 (Hospital Staff).
+              Hidden from public view.</p>
+          </div>
+          <select id="selFeedbackFilter" class="date-input" onchange="renderFeedbackTable()">
+            <option value="all">All Feedback</option>
+            <option value="A">Section A (Patients)</option>
+            <option value="B">Section B (Staff)</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Section</th>
+                <th>Respondent Profile</th>
+                <th>Positive / Improved</th>
+                <th>Challenges / Needs Improvement</th>
+                <th>Suggestions</th>
+              </tr>
+            </thead>
+            <tbody id="tblFeedbackBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER (Standalone NQAS Webpage Branding) -->
+  <footer class="site-footer no-print">
+    <p class="footer-brand">
+      <img src="./abdm-logo.jpg" alt="ABDM Logo" class="footer-logo" onerror="this.src=PMU_ABDM_LOGO_B64">
+      <span>Developed by: PMU, ABDM DNH and DD</span>
+    </p>
+  </footer>
+
+  <!-- EDITABLE HTML REPORT VIEWER & PDF EXPORTER (ADMIN ONLY) -->
+  <div id="reportEditorOverlay" class="re-overlay hidden">
+    <div class="re-toolbar no-print">
+      <div style="display:flex; flex-direction:column; gap:2px;">
+        <strong style="font-size:13px;"><i class="fa-solid fa-pen-to-square"></i> Editable HTML Report Preview</strong>
+        <span style="font-size:11px; color:#bfdbfe;">Click any heading, story point, KPI, or table cell to edit. Use &times; or + Add Row to adjust before downloading PDF.</span>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px;">
+        <button type="button" class="btn btn-outline" style="background:#ffffff; padding:6px 10px;" onclick="addEditableStoryBullet()">
+          <i class="fa-solid fa-plus"></i> Add Story Point
+        </button>
+        <button type="button" class="btn btn-outline" style="background:#ffffff; color:#0f3c6e; padding:6px 10px;" onclick="addEditableActionRow()">
+          <i class="fa-solid fa-plus"></i> Add Action Row
+        </button>
+        <button type="button" class="btn btn-outline" style="background:#ffffff; padding:6px 10px;" onclick="resetEditableReport()">
+          <i class="fa-solid fa-rotate-left"></i> Reset
+        </button>
+        <button type="button" class="btn btn-green" style="padding:6px 12px;" onclick="exportEditedReportToPdf()">
+          <i class="fa-solid fa-file-pdf"></i> Download PDF
+        </button>
+        <button type="button" class="btn btn-outline" style="background:#ffffff; padding:6px 10px;" onclick="window.print()">
+          <i class="fa-solid fa-print"></i> Print
+        </button>
+        <button type="button" class="btn btn-danger-outline" style="background:#ffffff; padding:6px 10px;" onclick="closeEditableReport()">
+          &times; Close
+        </button>
+      </div>
+    </div>
+
+    <div id="reportEditorPaper" class="re-paper">
+      <div class="tricolor"></div>
+      <div class="re-header-band">
+        <div style="min-width:0; flex:1;">
+          <h2 id="reHeaderDept" contenteditable="true" style="margin:0; font-size:17px; font-weight:800; color:#ffffff;">Department of Health &amp; Family Welfare, U.T. of DNH &amp; DD</h2>
+          <div id="reHeaderTitle" contenteditable="true" style="font-size:13px; font-weight:700; color:#dbeafe; margin-top:3px;"></div>
+          <div id="reHeaderMeta" contenteditable="true" style="font-size:11px; color:#bfdbfe; margin-top:4px;"></div>
+        </div>
+        <div class="re-dev-badge">
+          <img id="reHeaderLogo" src="./abdm-logo.jpg" alt="ABDM Logo" onerror="this.src=PMU_ABDM_LOGO_B64">
+          <div style="line-height:1.2;">
+            <div style="font-size:9.5px; text-transform:uppercase; letter-spacing:0.04em; color:#bfdbfe; font-weight:700;">Developed by</div>
+            <div contenteditable="true" style="font-size:11.5px; font-weight:800; color:#ffffff;">PMU, ABDM DNH and DD</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="reportEditorBody" class="re-body"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN MODAL -->
+  <div id="adminModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 style="margin:0 0 6px; color:var(--navy);">Admin Sign In</h3>
+      <p style="margin:0 0 14px; font-size:12.5px; color:var(--muted);">Required to refresh analytics from Google Sheet,
+        update Web App URL, and view written feedback.</p>
+      <div style="margin-bottom:10px;">
+        <label class="filter-label" for="loginUser">Username</label>
+        <input id="loginUser" class="text-input" type="text" placeholder="admin">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="filter-label" for="loginPass">Password</label>
+        <input id="loginPass" class="text-input" type="password" placeholder="Enter admin password"
+          onkeydown="if(event.key==='Enter') submitAdminLogin()">
+      </div>
+      <div id="loginErr" class="banner-msg banner-err hidden" style="margin-bottom:10px;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-outline" onclick="closeAdminModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="submitAdminLogin()">Sign In</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =====================================================================
+    // CONFIGURATION & QUESTION METADATA
+    // =====================================================================
+    const DEFAULT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzzM6RJ9PqfmnsMtIgTpoOHJSbwxyjONRJ_9nBZmgs_MUoQ9oaxN8j5-_kpj29ewxIZ/exec'
+    const STORAGE_KEYS = {
+      webAppUrl: 'nqas_webapp_url_v1',
+      q52Key: 'nqas_q52_key_v1',
+      snapshot: 'nqas_cached_snapshot_v1',
+      adminSession: 'nqas_admin_logged_v1'
+    };
+
+    // SHA-256 of default credentials ("admin" / "Admin@2026")
+    const ADMIN_USER_HASH = '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918';
+    const ADMIN_PASS_HASH = 'a36aef5a11c4073fbe60314fc9df530a9d5f986533594d1f5190742ff9e0e408';
+
+    const PATIENT_DIMS = [
+      ['9', '9. Registration & consultation ease'],
+      ['10', '10. Waiting time before consultation'],
+      ['11', '11. Availability of CHO / staff'],
+      ['12', '12. Behaviour of CHO'],
+      ['13', '13. Behaviour of ANM'],
+      ['14', '14. Behaviour of MPW & MTS'],
+      ['15', '15. Illness & treatment explanation'],
+      ['16', '16. Privacy during consultation'],
+      ['17', '17. Free medicines availability'],
+      ['18', '18. Free lab tests availability'],
+      ['19', '19. Cleanliness of toilets'],
+      ['20', '20. Safe drinking water'],
+      ['21', '21. Seating & waiting area'],
+      ['22', '22. Health counselling'],
+      ['23', '23. Functional equipment (BP/Gluco)'],
+      ['24', '24. Display of info & schemes'],
+      ['25', '25. Referral to higher facilities'],
+      ['26', '26. Handling of complaints'],
+      ['27', '27. Overall service quality']
+    ];
+
+    const STAFF_DIMS = [
+      ['8', '8. Written SOPs / instructions'],
+      ['9', '9. Role clarity'],
+      ['10', '10. Training opportunities'],
+      ['11', '11. Drugs & consumables'],
+      ['12', '12. Equipment working condition'],
+      ['13', '13. Availability of PPE'],
+      ['14', '14. Hand hygiene facilities'],
+      ['15', '15. BMW segregation at generation'],
+      ['16', '16. Workplace cleanliness'],
+      ['17', '17. Infection control practices'],
+      ['18', '18. Patient records & docs'],
+      ['19', '19. Patient ID & safety practices'],
+      ['20', '20. Informing patients & consent'],
+      ['21', '21. Patient privacy & dignity'],
+      ['22', '22. Referral & transfer'],
+      ['23', '23. Fire safety preparedness'],
+      ['24', '24. Physical safety of staff'],
+      ['25', '25. Staff facilities (duty room/toilets)'],
+      ['26', '26. Staffing vs workload'],
+      ['27', '27. Teamwork & communication'],
+      ['28', '28. Supervisor support'],
+      ['29', '29. Recognition of good work'],
+      ['30', '30. Patient satisfaction perceived'],
+      ['31', '31. Overall AAM quality'],
+      ['32', '32. Own job satisfaction']
+    ];
+
+    const STAFF_IMPACTS = [
+      ['33', '33. NQAS improved service quality'],
+      ['34', '34. NQAS improved patient safety'],
+      ['35', '35. Improved infection control'],
+      ['36', '36. Improved knowledge & skills'],
+      ['37', '37. Increased my workload'],
+      ['38', '38. Increased paperwork/docs'],
+      ['39', '39. More time for direct care'],
+      ['40', '40. Improvements sustained'],
+      ['41', '41. Changes only at assessment'],
+      ['42', '42. Regular audits & team meetings'],
+      ['43', '43. Free to report errors'],
+      ['44', '44. Know quality policy/objectives'],
+      ['45', '45. Patient feedback is used'],
+      ['46', '46. Increased community trust']
+    ];
+
+    const QUIZ_QUESTIONS = [
+      { key: 'q47', label: 'Q47 Sharps Disposal', match: v => /white/i.test(v) },
+      { key: 'q48', label: 'Q48 Glassware/Implants', match: v => /blue/i.test(v) },
+      { key: 'q49', label: 'Q49 Contaminated Plastics', match: v => /red/i.test(v) },
+      { key: 'q50', label: 'Q50 WHO Hand Hygiene Moments', match: v => String(v).trim() === '5' },
+      { key: 'q51', label: 'Q51 Alcohol Hand Rub Time', match: v => /20\s*to\s*30/i.test(v) },
+      { key: 'q52', label: 'Q52 NQAS Areas of Concern', match: (v, q52Key) => String(v).trim() === String(q52Key || '8') }
+    ];
+
+    // Sample dataset used strictly before Google Sheet Web App URL is linked
+    function getSampleSnapshot() {
+      const today = new Date().toISOString().slice(0, 10);
+      return {
+        ok: true,
+        isDemo: true,
+        lastRefreshedAt: 'Sample Preview',
+        records: [
+          {
+            sec: 'A', dt: today, age: '31 to 45', gen: 'Female', edu: 'Secondary', res: 'Rural', role: 'Patient',
+            srv: ['General OPD/Consultation', 'Laboratory/Diagnostic Services', 'Pharmacy/Medicine Services'],
+            vis: '2 to 3 times', pre: 'Yes',
+            bef: { '9': 3, '10': 2, '11': 3, '12': 4, '13': 4, '14': 3, '15': 3, '16': 3, '17': 3, '18': 2, '19': 2, '20': 3, '21': 3, '22': 3, '23': 3, '24': 2, '25': 3, '26': 2, '27': 3 },
+            aft: { '9': 5, '10': 4, '11': 5, '12': 5, '13': 5, '14': 4, '15': 5, '16': 5, '17': 5, '18': 4, '19': 4, '20': 5, '21': 4, '22': 4, '23': 5, '24': 5, '25': 4, '26': 4, '27': 5 },
+            q28: 'No', q29: 'Yes', q30: 'Yes', q31: 'Yes', q32: 'Yes', q33: 'Yes', q34: 'Much better', q35: 'Yes', q36: 'This hospital'
+          },
+          {
+            sec: 'A', dt: today, age: '18 to 30', gen: 'Male', edu: 'Higher secondary', res: 'Urban', role: 'Attendant / relative',
+            srv: ['General OPD/Consultation', 'NCD Screening/Management', 'Pharmacy/Medicine Services'],
+            vis: 'Once', pre: 'No',
+            bef: {},
+            aft: { '9': 4, '10': 4, '11': 4, '12': 4, '13': 4, '14': 4, '15': 4, '16': 4, '17': 4, '18': 4, '19': 4, '20': 4, '21': 4, '22': 4, '23': 4, '24': 4, '25': 4, '26': 4, '27': 4 },
+            q28: 'No', q29: 'Yes', q30: 'Yes', q31: 'Yes', q32: 'No', q33: 'Yes', q34: 'Better', q35: 'Yes', q36: 'This hospital'
+          },
+          {
+            sec: 'B', dt: today, desig: 'CHO', gen: 'Female', yrs: '4 to 6', emp: 'Contractual', pre: 'Yes', inv: 'Yes', trn: 'More than 3',
+            bef: { '8': 2, '9': 3, '10': 2, '11': 3, '12': 3, '13': 3, '14': 3, '15': 3, '16': 3, '17': 3, '18': 3, '19': 3, '20': 3, '21': 3, '22': 3, '23': 2, '24': 3, '25': 2, '26': 2, '27': 3, '28': 3, '29': 3, '30': 3, '31': 3, '32': 3 },
+            aft: { '8': 5, '9': 5, '10': 5, '11': 4, '12': 5, '13': 5, '14': 5, '15': 5, '16': 5, '17': 5, '18': 5, '19': 5, '20': 5, '21': 5, '22': 4, '23': 4, '24': 5, '25': 4, '26': 3, '27': 5, '28': 5, '29': 4, '30': 5, '31': 5, '32': 4 },
+            imp: { '33': 5, '34': 5, '35': 5, '36': 5, '37': 4, '38': 4, '39': 4, '40': 4, '41': 2, '42': 5, '43': 4, '44': 5, '45': 5, '46': 5 },
+            q47: 'White puncture-proof container', q48: 'Blue box / container', q49: 'Red bag', q50: '5', q51: '20 to 30 seconds', q52: '8',
+            q53: '', q54: '', q55: '', q56: ''
+          },
+          {
+            sec: 'B', dt: today, desig: 'ANM', gen: 'Female', yrs: '1 to 3', emp: 'Regular', pre: 'Yes', inv: 'Yes', trn: '2 to 3',
+            bef: { '8': 3, '9': 3, '10': 3, '11': 3, '12': 3, '13': 3, '14': 3, '15': 3, '16': 3, '17': 3, '18': 3, '19': 3, '20': 3, '21': 3, '22': 3, '23': 2, '24': 3, '25': 3, '26': 3, '27': 4, '28': 3, '29': 3, '30': 3, '31': 3, '32': 3 },
+            aft: { '8': 4, '9': 5, '10': 4, '11': 4, '12': 4, '13': 5, '14': 5, '15': 5, '16': 4, '17': 5, '18': 4, '19': 5, '20': 4, '21': 5, '22': 4, '23': 4, '24': 4, '25': 4, '26': 3, '27': 4, '28': 4, '29': 4, '30': 4, '31': 5, '32': 4 },
+            imp: { '33': 5, '34': 5, '35': 5, '36': 4, '37': 3, '38': 3, '39': 4, '40': 4, '41': 2, '42': 4, '43': 4, '44': 4, '45': 4, '46': 5 },
+            q47: 'White puncture-proof container', q48: 'Blue box / container', q49: 'Red bag', q50: '5', q51: '20 to 30 seconds', q52: '8',
+            q53: 'Better than before', q54: 'More', q55: '', q56: ''
+          }
+        ]
+      };
+    }
+
+    let currentSnapshot = getSampleSnapshot();
+    let adminFeedbackRows = [];
+    let activePeriod = 'all';
+    let activeCohort = 'all';
+    let activeView = 'overview';
+    let isAdminLoggedIn = sessionStorage.getItem(STORAGE_KEYS.adminSession) === '1';
+    const chartRegistry = {};
+
+    async function sha256Hex(str) {
+      if (typeof crypto !== 'undefined' && crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Pure-JS SHA-256 fallback for file:// contexts where crypto.subtle is unavailable
+      const bytes = new TextEncoder().encode(str);
+      const K = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ];
+      const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+      const bitLen = bytes.length * 8;
+      const padLen = ((bytes.length + 9 + 63) & ~63);
+      const buf = new Uint8Array(padLen);
+      buf.set(bytes);
+      buf[bytes.length] = 0x80;
+      const dv = new DataView(buf.buffer);
+      dv.setUint32(padLen - 4, bitLen >>> 0, false);
+      dv.setUint32(padLen - 8, Math.floor(bitLen / 0x100000000), false);
+      const w = new Int32Array(64);
+      const r = (n, x) => (x >>> n) | (x << (32 - n));
+      for (let i = 0; i < padLen; i += 64) {
+        for (let t = 0; t < 16; t++) w[t] = dv.getInt32(i + t * 4, false);
+        for (let t = 16; t < 64; t++) {
+          const s0 = r(7, w[t - 15]) ^ r(18, w[t - 15]) ^ (w[t - 15] >>> 3);
+          const s1 = r(17, w[t - 2]) ^ r(19, w[t - 2]) ^ (w[t - 2] >>> 10);
+          w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+        }
+        let [a, b, c, d, e, f, g, h] = H;
+        for (let t = 0; t < 64; t++) {
+          const S1 = r(6, e) ^ r(11, e) ^ r(25, e);
+          const ch = (e & f) ^ (~e & g);
+          const temp1 = (h + S1 + ch + K[t] + w[t]) | 0;
+          const S0 = r(2, a) ^ r(13, a) ^ r(22, a);
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const temp2 = (S0 + maj) | 0;
+          h = g; g = f; f = e; e = (d + temp1) | 0; d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+        }
+        H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+        H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+      }
+      return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+    }
+
+    function getConfiguredUrl() {
+      return (localStorage.getItem(STORAGE_KEYS.webAppUrl) || DEFAULT_WEBAPP_URL || '').trim();
+    }
+
+    function getQ52Key() {
+      return localStorage.getItem(STORAGE_KEYS.q52Key) || '8';
+    }
+
+    function escHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // =====================================================================
+    // FILTERING & AGGREGATION
+    // =====================================================================
+    function getFilteredRecords() {
+      const recs = currentSnapshot.records || [];
+      const now = new Date();
+      const todayIso = now.toISOString().slice(0, 10);
+      const monthPrefix = todayIso.slice(0, 7);
+      const sevenDaysAgo = new Date(now.getTime() - 6 * 86400000).toISOString().slice(0, 10);
+      const cs = document.getElementById('inpStartDate').value;
+      const ce = document.getElementById('inpEndDate').value;
+
+      return recs.filter(r => {
+        if (activeCohort !== 'all' && r.sec !== activeCohort) return false;
+        const dt = r.dt || '';
+        if (activePeriod === 'today' && dt !== todayIso) return false;
+        if (activePeriod === '7d' && dt && dt < sevenDaysAgo) return false;
+        if (activePeriod === 'month' && !dt.startsWith(monthPrefix)) return false;
+        if (activePeriod === 'custom') {
+          if (cs && dt < cs) return false;
+          if (ce && dt > ce) return false;
+        }
+        return true;
+      });
+    }
+
+    function mean(nums) {
+      const valid = nums.filter(n => typeof n === 'number' && !isNaN(n));
+      if (!valid.length) return null;
+      return valid.reduce((a, b) => a + b, 0) / valid.length;
+    }
+
+    function countMap(arr) {
+      const m = {};
+      arr.forEach(v => {
+        const k = String(v || '').trim() || 'Unspecified';
+        m[k] = (m[k] || 0) + 1;
+      });
+      return m;
+    }
+
+    function scoreStaffQuiz(rec, q52Key) {
+      let right = 0;
+      let total = QUIZ_QUESTIONS.length;
+      QUIZ_QUESTIONS.forEach(q => {
+        if (q.match(rec[q.key] || '', q52Key)) right++;
+      });
+      return { right, total, pct: (right * 100) / total };
+    }
+
+    function computeDashboardStats(recs, q52Key) {
+      const secA = recs.filter(r => r.sec === 'A');
+      const secB = recs.filter(r => r.sec === 'B');
+
+      // Patient KPIs
+      const patAfterQ27 = mean(secA.map(r => r.aft && r.aft['27']).filter(Boolean));
+      const patPairedBefore27 = [];
+      const patPairedAfter27 = [];
+      secA.forEach(r => {
+        if (r.bef && r.bef['27'] && r.aft && r.aft['27']) {
+          patPairedBefore27.push(r.bef['27']);
+          patPairedAfter27.push(r.aft['27']);
+        }
+      });
+      const patDelta27 = (patPairedBefore27.length && patPairedAfter27.length)
+        ? (mean(patPairedAfter27) - mean(patPairedBefore27))
+        : null;
+
+      const q28Answered = secA.filter(r => r.q28 === 'Yes' || r.q28 === 'No');
+      const zeroOopePct = q28Answered.length
+        ? (q28Answered.filter(r => r.q28 === 'No').length * 100 / q28Answered.length)
+        : null;
+
+      const q35Answered = secA.filter(r => r.q35);
+      const recYesPct = q35Answered.length
+        ? (q35Answered.filter(r => r.q35 === 'Yes').length * 100 / q35Answered.length)
+        : null;
+
+      const q34Answered = secA.filter(r => r.q34);
+      const betterPct = q34Answered.length
+        ? (q34Answered.filter(r => r.q34 === 'Better' || r.q34 === 'Much better').length * 100 / q34Answered.length)
+        : null;
+
+      // Staff KPIs
+      const staffQual31 = mean(secB.map(r => r.aft && r.aft['31']).filter(Boolean));
+      const staffJob32 = mean(secB.map(r => r.aft && r.aft['32']).filter(Boolean));
+      const stBef31 = [], stAft31 = [];
+      secB.forEach(r => {
+        if (r.bef && r.bef['31'] && r.aft && r.aft['31']) {
+          stBef31.push(r.bef['31']);
+          stAft31.push(r.aft['31']);
+        }
+      });
+      const staffDelta31 = (stBef31.length && stAft31.length)
+        ? (mean(stAft31) - mean(stBef31))
+        : null;
+
+      const quizScores = secB.map(r => scoreStaffQuiz(r, q52Key).pct);
+      const quizMeanPct = quizScores.length ? mean(quizScores) : null;
+
+      return {
+        total: recs.length,
+        nA: secA.length,
+        nB: secB.length,
+        secA,
+        secB,
+        patAfterQ27,
+        patDelta27,
+        zeroOopePct,
+        recYesPct,
+        betterPct,
+        staffQual31,
+        staffJob32,
+        staffDelta31,
+        quizMeanPct
+      };
+    }
+
+    // =====================================================================
+    // CHART RENDERING HELPERS (STYLISH & INTERACTIVE)
+    // =====================================================================
+    const chartModes = {
+      trend: 'area',
+      patChange: 'doughnut',
+      demo: 'polarArea',
+      patBA: 'bar',
+      staffBA: 'bar'
+    };
+
+    const VIBRANT_PALETTE = [
+      '#2563eb', '#ea580c', '#059669', '#7c3aed', '#db2777',
+      '#0891b2', '#d97706', '#4f46e5', '#16a34a', '#dc2626'
+    ];
+
+    if (typeof Chart !== 'undefined' && Chart.defaults && Chart.defaults.font) {
+      if (typeof ChartDataLabels !== 'undefined' && Chart.register) Chart.register(ChartDataLabels);
+      Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      Chart.defaults.color = '#334155';
+      if (Chart.defaults.plugins && Chart.defaults.plugins.tooltip) {
+        Chart.defaults.plugins.tooltip.backgroundColor = 'rgba(15, 23, 42, 0.94)';
+        Chart.defaults.plugins.tooltip.padding = 10;
+        Chart.defaults.plugins.tooltip.cornerRadius = 8;
+        Chart.defaults.plugins.tooltip.titleFont = { size: 12.5, weight: '700' };
+        Chart.defaults.plugins.tooltip.bodyFont = { size: 12 };
+      }
+    }
+
+    function setChartMode(chartKey, mode, btnEl) {
+      chartModes[chartKey] = mode;
+      document.querySelectorAll(`.chart-sw-btn[data-chart="${chartKey}"]`).forEach(b => {
+        b.classList.toggle('active', b === btnEl);
+      });
+      renderAllDashboardViews();
+    }
+
+    function makeVertGrad(canvas, rgbaTop, rgbaBot) {
+      if (!canvas || !canvas.getContext) return rgbaTop;
+      const g = canvas.getContext('2d').createLinearGradient(0, 0, 0, 300);
+      g.addColorStop(0, rgbaTop);
+      g.addColorStop(1, rgbaBot);
+      return g;
+    }
+
+    function renderChart(canvasId, config) {
+      const ctx = document.getElementById(canvasId);
+      if (!ctx) return;
+      if (chartRegistry[canvasId]) {
+        chartRegistry[canvasId].destroy();
+      }
+      chartRegistry[canvasId] = new Chart(ctx, config);
+    }
+
+    function renderBeforeAfterChart(canvasId, series, mode, afterSolid, afterFill) {
+      const labels = series.map(d => d.label);
+      const befData = series.map(d => d.before ? Number(d.before.toFixed(2)) : 0);
+      const aftData = series.map(d => d.after ? Number(d.after.toFixed(2)) : 0);
+
+      if (mode === 'radar') {
+        renderChart(canvasId, {
+          type: 'radar',
+          data: {
+            labels: labels.map(l => l.length > 26 ? l.slice(0, 24) + '…' : l),
+            datasets: [
+              {
+                label: 'Before NQAS',
+                data: befData,
+                borderColor: '#64748b',
+                backgroundColor: 'rgba(100, 116, 139, 0.18)',
+                borderWidth: 2,
+                pointBackgroundColor: '#64748b',
+                pointRadius: 3.5,
+                pointHoverRadius: 6
+              },
+              {
+                label: 'After NQAS',
+                data: aftData,
+                borderColor: afterSolid,
+                backgroundColor: afterFill,
+                borderWidth: 2.5,
+                pointBackgroundColor: afterSolid,
+                pointRadius: 4,
+                pointHoverRadius: 7
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 700, easing: 'easeOutQuart' },
+            scales: {
+              r: {
+                min: 0,
+                max: 5,
+                ticks: { stepSize: 1, backdropColor: 'transparent', font: { size: 10 } },
+                pointLabels: { font: { size: 10.5, weight: '600' }, color: '#1e293b' },
+                grid: { color: 'rgba(148, 163, 184, 0.25)' }
+              }
+            },
+            plugins: {
+              datalabels: { display: false },
+              legend: { position: 'top', labels: { usePointStyle: true, padding: 14 } }
+            }
+          }
+        });
+        return;
+      }
+
+      renderChart(canvasId, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Before NQAS', data: befData, backgroundColor: '#94a3b8', borderRadius: 6, borderSkipped: false },
+            { label: 'After NQAS', data: aftData, backgroundColor: afterSolid, borderRadius: 6, borderSkipped: false }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 650, easing: 'easeOutQuart' },
+          layout: { padding: { right: 28 } },
+          scales: {
+            x: { min: 0, max: 5, grid: { color: 'rgba(148,163,184,0.16)' } },
+            y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
+          },
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, padding: 14 } },
+            datalabels: {
+              anchor: 'end',
+              align: 'end',
+              color: '#0f172a',
+              font: { size: 10, weight: '700' },
+              formatter: v => (v > 0 ? v.toFixed(1) : '')
+            }
+          }
+        }
+      });
+    }
+
+    function fmtScore(val) {
+      return val === null ? '—' : `${val.toFixed(2)} / 5`;
+    }
+
+    function fmtPct(val) {
+      return val === null ? '—' : `${val.toFixed(1)}%`;
+    }
+
+    function fmtDeltaHtml(val, suffix = '') {
+      if (val === null) return '';
+      const sign = val >= 0 ? '+' : '';
+      const cls = val >= 0 ? 'delta-pos' : 'delta-neg';
+      return `<span class="${cls}">${sign}${val.toFixed(2)}${suffix}</span>`;
+    }
+
+    function buildBeforeAfterSeries(rows, dims) {
+      return dims.map(([k, label]) => {
+        const befVals = [];
+        const aftVals = [];
+        const pairedBef = [];
+        const pairedAft = [];
+        rows.forEach(r => {
+          const b = r.bef && r.bef[k];
+          const a = r.aft && r.aft[k];
+          if (b) befVals.push(b);
+          if (a) aftVals.push(a);
+          if (b && a) { pairedBef.push(b); pairedAft.push(a); }
+        });
+        const bm = mean(befVals);
+        const am = mean(aftVals);
+        const delta = (pairedBef.length && pairedAft.length) ? (mean(pairedAft) - mean(pairedBef)) : ((bm !== null && am !== null) ? (am - bm) : null);
+        return { key: k, label, before: bm, after: am, delta };
+      });
+    }
+
+    function renderAllDashboardViews() {
+      const recs = getFilteredRecords();
+      const q52Key = getQ52Key();
+      const st = computeDashboardStats(recs, q52Key);
+
+      // Update summary badge, PDF scope note & KPIs
+      document.getElementById('filterSummaryBadge').textContent = `${st.total} Responses (${st.nA} Patients · ${st.nB} Staff)`;
+      const pdfNoteEl = document.getElementById('pdfScopeNote');
+      if (pdfNoteEl) {
+        pdfNoteEl.textContent = `Scope: ${getActiveScopeLabel()} · ${st.total} Responses (${st.nA} Patients, ${st.nB} Staff)`;
+      }
+      document.getElementById('kpiTotal').textContent = st.total;
+      document.getElementById('kpiTotalSub').textContent = `${st.nA} Patients (Sec A) · ${st.nB} Staff (Sec B)`;
+
+      document.getElementById('kpiPatQual').textContent = fmtScore(st.patAfterQ27);
+      document.getElementById('kpiPatQualSub').innerHTML = st.patDelta27 !== null
+        ? `Paired Gain: ${fmtDeltaHtml(st.patDelta27)} vs Before`
+        : 'Q27 After NQAS Mean';
+
+      document.getElementById('kpiOope').textContent = fmtPct(st.zeroOopePct);
+      document.getElementById('kpiRecommend').textContent = fmtPct(st.recYesPct);
+      document.getElementById('kpiRecommendSub').textContent = st.betterPct !== null
+        ? `${st.betterPct.toFixed(1)}% rate Better / Much Better`
+        : 'Q35 Would Recommend';
+
+      document.getElementById('kpiStaffQual').textContent = fmtScore(st.staffQual31);
+      document.getElementById('kpiStaffQualSub').innerHTML = st.staffDelta31 !== null
+        ? `Job Sat: ${st.staffJob32 ? st.staffJob32.toFixed(2) : '—'} · Gain: ${fmtDeltaHtml(st.staffDelta31)}`
+        : `Job Sat (Q32): ${fmtScore(st.staffJob32)}`;
+
+      document.getElementById('kpiKnowledge').textContent = fmtPct(st.quizMeanPct);
+
+      // 1. Trend Chart (Smooth Area vs Stacked Bars)
+      const dateBuckets = {};
+      recs.forEach(r => {
+        const d = r.dt || 'Unknown';
+        if (!dateBuckets[d]) dateBuckets[d] = { A: 0, B: 0 };
+        if (r.sec === 'A') dateBuckets[d].A++;
+        else if (r.sec === 'B') dateBuckets[d].B++;
+      });
+      const sortedDates = Object.keys(dateBuckets).sort();
+      const trendCanvas = document.getElementById('chTrend');
+      const isArea = chartModes.trend === 'area';
+      renderChart('chTrend', {
+        type: isArea ? 'line' : 'bar',
+        data: {
+          labels: sortedDates.length ? sortedDates : ['No Data'],
+          datasets: [
+            {
+              label: 'Patients (Sec A)',
+              data: sortedDates.map(d => dateBuckets[d].A),
+              borderColor: '#1d4ed8',
+              backgroundColor: isArea ? makeVertGrad(trendCanvas, 'rgba(29,78,216,0.34)', 'rgba(29,78,216,0.02)') : '#1d4ed8',
+              fill: isArea,
+              tension: 0.36,
+              pointRadius: isArea ? 5 : 0,
+              pointHoverRadius: 8,
+              pointBackgroundColor: '#1d4ed8',
+              borderRadius: isArea ? 0 : 6
+            },
+            {
+              label: 'Staff (Sec B)',
+              data: sortedDates.map(d => dateBuckets[d].B),
+              borderColor: '#ea580c',
+              backgroundColor: isArea ? makeVertGrad(trendCanvas, 'rgba(234,88,12,0.32)', 'rgba(234,88,12,0.02)') : '#ea580c',
+              fill: isArea,
+              tension: 0.36,
+              pointRadius: isArea ? 5 : 0,
+              pointHoverRadius: 8,
+              pointBackgroundColor: '#ea580c',
+              borderRadius: isArea ? 0 : 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 750, easing: 'easeOutQuart' },
+          scales: {
+            x: { stacked: !isArea, grid: { display: false } },
+            y: { stacked: !isArea, beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(148,163,184,0.16)' } }
+          },
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true } },
+            datalabels: {
+              align: isArea ? 'top' : 'center',
+              color: isArea ? '#0f172a' : '#fff',
+              font: { size: 10.5, weight: '700' },
+              formatter: v => (v > 0 ? v : '')
+            }
+          }
+        }
+      });
+
+      // 2. Patient Q34 Perceived Change (Doughnut vs Polar Area)
+      const q34Order = ['Much better', 'Better', 'Same', 'Worse', 'Much worse', 'Cannot say'];
+      const q34Map = countMap(st.secA.map(r => r.q34).filter(Boolean));
+      const q34Labels = q34Order.filter(k => q34Map[k]);
+      const q34Mode = chartModes.patChange;
+      renderChart('chPatChange', {
+        type: q34Mode,
+        data: {
+          labels: q34Labels.length ? q34Labels : ['No Patient Responses'],
+          datasets: [{
+            data: q34Labels.length ? q34Labels.map(k => q34Map[k]) : [1],
+            backgroundColor: q34Labels.length ? q34Labels.map(k => ({
+              'Much better': '#059669',
+              'Better': '#2563eb',
+              'Same': '#f59e0b',
+              'Worse': '#ea580c',
+              'Much worse': '#dc2626',
+              'Cannot say': '#64748b'
+            }[k] || '#94a3b8')) : ['#e2e8f0'],
+            borderColor: '#ffffff',
+            borderWidth: 3,
+            hoverOffset: 12
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: q34Mode === 'doughnut' ? '60%' : undefined,
+          animation: { animateRotate: true, animateScale: true, duration: 750 },
+          plugins: {
+            legend: { position: 'right', labels: { usePointStyle: true, padding: 12, font: { size: 11.5, weight: '600' } } },
+            datalabels: {
+              color: '#ffffff',
+              font: { size: 11.5, weight: '800' },
+              formatter: (val, ctx) => {
+                if (!q34Labels.length) return '';
+                const sum = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                return sum ? `${Math.round(val * 100 / sum)}%` : '';
+              }
+            }
+          }
+        }
+      });
+
+      // 3. Services Used (Q6 - Multi-color Pill Bars)
+      const srvCounts = {};
+      st.secA.forEach(r => (r.srv || []).forEach(s => { srvCounts[s] = (srvCounts[s] || 0) + 1; }));
+      const srvSorted = Object.entries(srvCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      renderChart('chServices', {
+        type: 'bar',
+        data: {
+          labels: srvSorted.map(x => x[0]),
+          datasets: [{
+            label: 'Patient Visits',
+            data: srvSorted.map(x => x[1]),
+            backgroundColor: srvSorted.map((_, i) => VIBRANT_PALETTE[i % VIBRANT_PALETTE.length]),
+            borderRadius: 8,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 26 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: { anchor: 'end', align: 'end', color: '#0f172a', font: { size: 11, weight: '700' } }
+          },
+          scales: {
+            x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(148,163,184,0.16)' } },
+            y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
+          }
+        }
+      });
+
+      // 4. Demographics & Next-Visit Preference (Polar Area vs Horizontal Bars)
+      const q36Counts = countMap(st.secA.map(r => r.q36).filter(Boolean));
+      const resCounts = countMap(st.secA.map(r => r.res).filter(Boolean));
+      const demoLabels = [
+        ...Object.keys(resCounts).map(k => `Area: ${k}`),
+        ...Object.keys(q36Counts).map(k => `Next Visit: ${k}`)
+      ];
+      const demoVals = [...Object.values(resCounts), ...Object.values(q36Counts)];
+      const demoMode = chartModes.demo;
+      renderChart('chPatDemoPref', {
+        type: demoMode,
+        data: {
+          labels: demoLabels.length ? demoLabels : ['No Data'],
+          datasets: [{
+            label: 'Count',
+            data: demoVals.length ? demoVals : [0],
+            backgroundColor: (demoLabels.length ? demoLabels : ['x']).map((_, i) => VIBRANT_PALETTE[(i + 2) % VIBRANT_PALETTE.length] + (demoMode === 'polarArea' ? 'cc' : '')),
+            borderColor: '#ffffff',
+            borderWidth: demoMode === 'polarArea' ? 2.5 : 0,
+            borderRadius: demoMode === 'bar' ? 8 : 0
+          }]
+        },
+        options: {
+          indexAxis: demoMode === 'bar' ? 'y' : undefined,
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: demoMode === 'bar' ? { right: 24 } : {} },
+          plugins: {
+            legend: { display: demoMode === 'polarArea', position: 'right', labels: { usePointStyle: true, font: { size: 11, weight: '600' } } },
+            datalabels: {
+              color: demoMode === 'polarArea' ? '#fff' : '#0f172a',
+              anchor: demoMode === 'bar' ? 'end' : 'center',
+              align: demoMode === 'bar' ? 'end' : 'center',
+              font: { size: 11, weight: '700' },
+              formatter: v => (v > 0 ? v : '')
+            }
+          },
+          scales: demoMode === 'bar'
+            ? { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { grid: { display: false } } }
+            : { r: { ticks: { display: false }, grid: { color: 'rgba(148,163,184,0.2)' } } }
+        }
+      });
+
+      // 5. Patient Before vs After (19 dims — Bars or Radar Spider)
+      const patSeries = buildBeforeAfterSeries(st.secA, PATIENT_DIMS);
+      renderBeforeAfterChart('chPatBeforeAfter', patSeries, chartModes.patBA, '#1d4ed8', 'rgba(29, 78, 216, 0.25)');
+
+      const patBody = document.getElementById('tblPatDeltaBody');
+      const patSortedDelta = [...patSeries].sort((a, b) => (b.delta ?? -99) - (a.delta ?? -99));
+      patBody.innerHTML = patSortedDelta.map(d => `
+        <tr>
+          <td>${escHtml(d.label)}</td>
+          <td>${d.before !== null ? d.before.toFixed(2) : '—'}</td>
+          <td><strong>${d.after !== null ? d.after.toFixed(2) : '—'}</strong></td>
+          <td>${d.delta !== null ? fmtDeltaHtml(d.delta) : '—'}</td>
+        </tr>
+      `).join('');
+
+      // 6. Patient Rights & Awareness (Q29-Q33 + Q28 Free OOPE)
+      const rightsItems = [
+        ['Free Schemes Info (Q29)', st.secA.filter(r => r.q29 === 'Yes' || r.q29 === 'No'), r => r.q29 === 'Yes'],
+        ['Consent Taken (Q30)', st.secA.filter(r => r.q30 === 'Yes' || r.q30 === 'No'), r => r.q30 === 'Yes'],
+        ['Informed of Services (Q31)', st.secA.filter(r => r.q31 === 'Yes' || r.q31 === 'No'), r => r.q31 === 'Yes'],
+        ['Knows Complaint Box (Q32)', st.secA.filter(r => r.q32 === 'Yes' || r.q32 === 'No'), r => r.q32 === 'Yes'],
+        ['Referral Support (Q33)', st.secA.filter(r => r.q33 === 'Yes' || r.q33 === 'No'), r => r.q33 === 'Yes'],
+        ['No Out-of-Pocket Pay (Q28)', st.secA.filter(r => r.q28 === 'Yes' || r.q28 === 'No'), r => r.q28 === 'No']
+      ];
+      renderChart('chPatRights', {
+        type: 'bar',
+        data: {
+          labels: rightsItems.map(x => x[0]),
+          datasets: [{
+            label: '% Positive Compliance',
+            data: rightsItems.map(([, list, fn]) => list.length ? Math.round(list.filter(fn).length * 1000 / list.length) / 10 : 0),
+            backgroundColor: '#059669',
+            borderRadius: 8,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 34 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: { anchor: 'end', align: 'end', color: '#065f46', font: { size: 11, weight: '800' }, formatter: v => `${v}%` }
+          },
+          scales: { x: { min: 0, max: 100 }, y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } } }
+        }
+      });
+
+      // 7. Staff Before vs After (25 dims — Bars or Radar Spider)
+      const staffSeries = buildBeforeAfterSeries(st.secB, STAFF_DIMS);
+      renderBeforeAfterChart('chStaffBeforeAfter', staffSeries, chartModes.staffBA, '#ea580c', 'rgba(234, 88, 12, 0.25)');
+
+      // 8. Staff Impact Statements (Q33-Q46)
+      const impMeans = STAFF_IMPACTS.map(([k, lbl]) => ({
+        label: lbl,
+        val: mean(st.secB.map(r => r.imp && r.imp[k]).filter(Boolean)) || 0
+      }));
+      renderChart('chStaffImpact', {
+        type: 'bar',
+        data: {
+          labels: impMeans.map(x => x.label),
+          datasets: [{
+            label: 'Mean Agreement (/5.0)',
+            data: impMeans.map(x => Number(x.val.toFixed(2))),
+            backgroundColor: impMeans.map(x => (/37\.|38\.|41\./.test(x.label) ? '#ea580c' : '#2563eb')),
+            borderRadius: 7,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 28 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: { anchor: 'end', align: 'end', color: '#0f172a', font: { size: 10.5, weight: '700' }, formatter: v => (v > 0 ? v.toFixed(1) : '') }
+          },
+          scales: { x: { min: 0, max: 5 }, y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } } }
+        }
+      });
+
+      // 9. Staff Knowledge Quiz (Q47-Q52)
+      const quizAcc = QUIZ_QUESTIONS.map(q => {
+        const answered = st.secB.filter(r => r[q.key]);
+        const pct = answered.length ? Math.round(answered.filter(r => q.match(r[q.key], q52Key)).length * 1000 / answered.length) / 10 : 0;
+        return { label: q.label, pct };
+      });
+      renderChart('chStaffQuiz', {
+        type: 'bar',
+        data: {
+          labels: quizAcc.map(x => x.label),
+          datasets: [{
+            label: '% Correct',
+            data: quizAcc.map(x => x.pct),
+            backgroundColor: quizAcc.map(x => x.pct >= 80 ? '#059669' : (x.pct >= 50 ? '#d97706' : '#dc2626')),
+            borderRadius: 8,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 34 } },
+          plugins: {
+            legend: { display: false },
+            datalabels: { anchor: 'end', align: 'end', color: '#0f172a', font: { size: 11, weight: '800' }, formatter: v => `${v}%` }
+          },
+          scales: { x: { min: 0, max: 100 }, y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } } }
+        }
+      });
+
+      // Role & Designation summary rows
+      const desigGroups = {};
+      st.secB.forEach(r => {
+        const d = r.desig || 'Other';
+        if (!desigGroups[d]) desigGroups[d] = [];
+        desigGroups[d].push(scoreStaffQuiz(r, q52Key).pct);
+      });
+      const ashaAnm = st.secB.filter(r => r.q53 || r.q54);
+      const hk = st.secB.filter(r => r.q55 || r.q56);
+      const roleRows = Object.entries(desigGroups).map(([d, arr]) =>
+        `<tr><td>${escHtml(d)} (n=${arr.length})</td><td><span class="badge badge-blue">${mean(arr).toFixed(1)}% Knowledge</span></td></tr>`
+      );
+      if (ashaAnm.length) {
+        const betterRef = ashaAnm.filter(r => r.q53 === 'Better than before').length * 100 / ashaAnm.length;
+        roleRows.push(`<tr><td>ASHA/ANM Referral Reception Better (Q53)</td><td><span class="badge badge-green">${betterRef.toFixed(1)}%</span></td></tr>`);
+      }
+      if (hk.length) {
+        const bmwTrain = hk.filter(r => r.q55 === 'Yes').length * 100 / hk.length;
+        const hepB = hk.filter(r => r.q56 === 'Yes').length * 100 / hk.length;
+        roleRows.push(`<tr><td>Housekeeping BMW Training (Q55) / Hep-B (Q56)</td><td><span class="badge badge-amber">${bmwTrain.toFixed(0)}% / ${hepB.toFixed(0)}%</span></td></tr>`);
+      }
+      document.getElementById('tblStaffRoleBody').innerHTML = roleRows.length
+        ? roleRows.join('')
+        : '<tr><td colspan="2" style="color:var(--muted);">No staff responses in selected period.</td></tr>';
+    }
+
+    function renderFeedbackTable() {
+      if (!isAdminLoggedIn) return;
+      const filter = document.getElementById('selFeedbackFilter').value;
+      const body = document.getElementById('tblFeedbackBody');
+      const rows = (adminFeedbackRows || []).filter(r => filter === 'all' || r.sec === filter);
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">No written feedback responses loaded yet. Click <strong>Refresh Data from Sheet</strong> as Admin.</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.map(r => `
+        <tr>
+          <td style="white-space:nowrap;">${escHtml(r.dt)}</td>
+          <td><span class="badge ${r.sec === 'A' ? 'badge-blue' : 'badge-green'}">Sec ${escHtml(r.sec)}</span></td>
+          <td>${escHtml(r.profile)}</td>
+          <td>${escHtml(r.sec === 'A' ? r.improved : r.positive) || '—'}</td>
+          <td>${escHtml(r.sec === 'A' ? r.needsWork : r.challenge) || '—'}</td>
+          <td>${escHtml(r.sec === 'B' ? r.suggestion : '') || '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    // =====================================================================
+    // UI SWITCHING & SNAPSHOT FETCH / ADMIN REFRESH
+    // =====================================================================
+    function setPeriod(p) {
+      activePeriod = p;
+      document.querySelectorAll('[data-period]').forEach(b => b.classList.toggle('active', b.dataset.period === p));
+      document.getElementById('customDateWrap').classList.toggle('hidden', p !== 'custom');
+      renderAllDashboardViews();
+    }
+
+    function setCohort(c) {
+      activeCohort = c;
+      document.querySelectorAll('[data-cohort]').forEach(b => b.classList.toggle('active', b.dataset.cohort === c));
+      renderAllDashboardViews();
+    }
+
+    function applyFilters() {
+      renderAllDashboardViews();
+    }
+
+    function switchView(v) {
+      if (v === 'feedback' && !isAdminLoggedIn) return;
+      activeView = v;
+      document.getElementById('tabBtnOverview').classList.toggle('active', v === 'overview');
+      document.getElementById('tabBtnPatient').classList.toggle('active', v === 'patient');
+      document.getElementById('tabBtnStaff').classList.toggle('active', v === 'staff');
+      document.getElementById('tabBtnFeedback').classList.toggle('active', v === 'feedback');
+
+      document.getElementById('viewOverview').classList.toggle('hidden', v !== 'overview');
+      document.getElementById('viewPatient').classList.toggle('hidden', v !== 'patient');
+      document.getElementById('viewStaff').classList.toggle('hidden', v !== 'staff');
+      document.getElementById('viewFeedback').classList.toggle('hidden', v !== 'feedback');
+      if (v === 'feedback') renderFeedbackTable();
+    }
+
+    function updateSyncPill(snapshot) {
+      const pill = document.getElementById('syncStatusPill');
+      const txt = document.getElementById('syncStatusText');
+      if (snapshot && !snapshot.isDemo) {
+        pill.classList.remove('demo');
+        txt.textContent = `Google Drive Snapshot · Updated ${snapshot.lastRefreshedAt || 'Just now'}`;
+      } else {
+        pill.classList.add('demo');
+        txt.textContent = 'Sample Preview (Connect Sheet in Admin)';
+      }
+    }
+
+    async function loadPublicSnapshot() {
+      const url = getConfiguredUrl();
+      if (!url) {
+        const cached = localStorage.getItem(STORAGE_KEYS.snapshot);
+        if (cached) {
+          try {
+            currentSnapshot = JSON.parse(cached);
+          } catch (_) { }
+        }
+        updateSyncPill(currentSnapshot);
+        renderAllDashboardViews();
+        return;
+      }
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}action=snapshot`, { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.records)) {
+          currentSnapshot = data;
+          localStorage.setItem(STORAGE_KEYS.snapshot, JSON.stringify(data));
+          updateSyncPill(currentSnapshot);
+          renderAllDashboardViews();
+        }
+      } catch (_) {
+        const cached = localStorage.getItem(STORAGE_KEYS.snapshot);
+        if (cached) {
+          try { currentSnapshot = JSON.parse(cached); } catch (_) { }
+        }
+        updateSyncPill(currentSnapshot);
+        renderAllDashboardViews();
+      }
+    }
+
+    async function refreshFromGoogleSheet() {
+      if (!isAdminLoggedIn) { openAdminModal(); return; }
+      const url = getConfiguredUrl();
+      const btn = document.getElementById('adminRefreshBtn');
+      const banner = document.getElementById('adminMsgBanner');
+      if (!url) {
+        document.getElementById('adminSettingsPanel').classList.remove('hidden');
+        banner.className = 'banner-msg banner-err';
+        banner.textContent = 'Paste your deployed Google Apps Script Web App URL above first.';
+        banner.classList.remove('hidden');
+        return;
+      }
+      const secret = document.getElementById('inpAdminSecret').value.trim() || 'Admin@2026';
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Refreshing Sheet…';
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'refresh', adminKey: secret })
+        });
+        const data = await res.json();
+        if (!data.ok || !data.snapshot) throw new Error(data.error || 'Refresh failed.');
+
+        currentSnapshot = data.snapshot;
+        adminFeedbackRows = data.feedback || [];
+        localStorage.setItem(STORAGE_KEYS.snapshot, JSON.stringify(currentSnapshot));
+        updateSyncPill(currentSnapshot);
+        renderAllDashboardViews();
+        if (activeView === 'feedback') renderFeedbackTable();
+
+        banner.className = 'banner-msg banner-ok';
+        banner.textContent = `Refreshed ${currentSnapshot.totalResponses} responses cleanly at ${currentSnapshot.lastRefreshedAt}.`;
+        banner.classList.remove('hidden');
+      } catch (err) {
+        document.getElementById('adminSettingsPanel').classList.remove('hidden');
+        banner.className = 'banner-msg banner-err';
+        banner.textContent = err.message || 'Unable to reach Apps Script Web App.';
+        banner.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-rotate"></i> Refresh Data from Sheet';
+      }
+    }
+
+    function saveAdminSettingsAndRefresh() {
+      const u = document.getElementById('inpWebAppUrl').value.trim();
+      const q52 = document.getElementById('inpQ52Key').value;
+      if (u) localStorage.setItem(STORAGE_KEYS.webAppUrl, u);
+      localStorage.setItem(STORAGE_KEYS.q52Key, q52);
+      renderAllDashboardViews();
+      refreshFromGoogleSheet();
+    }
+
+    function loadDemoData() {
+      currentSnapshot = getSampleSnapshot();
+      adminFeedbackRows = [];
+      updateSyncPill(currentSnapshot);
+      renderAllDashboardViews();
+    }
+
+    function toggleAdminSettings() {
+      document.getElementById('adminSettingsPanel').classList.toggle('hidden');
+    }
+
+    // =====================================================================
+    // ADMIN AUTH (CLIENT LOGIN + SECRET PASS-THROUGH)
+    // =====================================================================
+    function updateAdminUI() {
+      document.getElementById('adminLoginBtn').classList.toggle('hidden', isAdminLoggedIn);
+      document.getElementById('adminLogoutBtn').classList.toggle('hidden', !isAdminLoggedIn);
+      document.getElementById('adminRefreshBtn').classList.toggle('hidden', !isAdminLoggedIn);
+      document.getElementById('adminCfgToggleBtn').classList.toggle('hidden', !isAdminLoggedIn);
+      document.getElementById('adminPdfBar').classList.toggle('hidden', !isAdminLoggedIn);
+      document.getElementById('tabBtnFeedback').classList.toggle('hidden', !isAdminLoggedIn);
+      if (!isAdminLoggedIn) {
+        document.getElementById('adminSettingsPanel').classList.add('hidden');
+        adminFeedbackRows = [];
+        if (activeView === 'feedback') switchView('overview');
+      } else {
+        document.getElementById('inpWebAppUrl').value = getConfiguredUrl();
+        document.getElementById('inpQ52Key').value = getQ52Key();
+      }
+    }
+
+    function openAdminModal() {
+      document.getElementById('loginErr').classList.add('hidden');
+      document.getElementById('adminModal').classList.remove('hidden');
+      document.getElementById('loginUser').focus();
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.add('hidden');
+    }
+
+    async function submitAdminLogin() {
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      const err = document.getElementById('loginErr');
+      const [uh, ph] = await Promise.all([sha256Hex(u), sha256Hex(p)]);
+      if (uh === ADMIN_USER_HASH && ph === ADMIN_PASS_HASH) {
+        isAdminLoggedIn = true;
+        sessionStorage.setItem(STORAGE_KEYS.adminSession, '1');
+        document.getElementById('inpAdminSecret').value = p;
+        closeAdminModal();
+        updateAdminUI();
+      } else {
+        err.textContent = 'Invalid admin username or password.';
+        err.classList.remove('hidden');
+      }
+    }
+
+    function adminLogout() {
+      isAdminLoggedIn = false;
+      sessionStorage.removeItem(STORAGE_KEYS.adminSession);
+      closeEditableReport();
+      updateAdminUI();
+    }
+
+    // =====================================================================
+    // HIGHER-AUTHORITY 1-CLICK PDF REPORTING SUITE (ADMIN ONLY)
+    // =====================================================================
+    const PMU_ABDM_LOGO_B64 = 'data:image/jpeg;base64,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';
+
+    function pdfSafe(s) {
+      return String(s || '')
+        .replace(/—|–/g, '-')
+        .replace(/→/g, '->')
+        .replace(/Δ/g, 'Delta ')
+        .replace(/·|•/g, '|')
+        .replace(/[^\x20-\x7E]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function getActiveScopeLabel() {
+      const pMap = { all: 'All Time', month: 'This Month', '7d': 'Last 7 Days', today: 'Today' };
+      let pTxt = pMap[activePeriod] || 'Custom Range';
+      if (activePeriod === 'custom') {
+        const cs = document.getElementById('inpStartDate').value || '...';
+        const ce = document.getElementById('inpEndDate').value || '...';
+        pTxt = `${cs} to ${ce}`;
+      }
+      const cMap = { all: 'All Respondents', A: 'Patients Only', B: 'Hospital Staff Only' };
+      return `${pTxt} | ${cMap[activeCohort] || 'All'}`;
+    }
+
+    function filterFeedbackForPeriod(rows) {
+      const now = new Date();
+      const todayIso = now.toISOString().slice(0, 10);
+      const monthPrefix = todayIso.slice(0, 7);
+      const sevenDaysAgo = new Date(now.getTime() - 6 * 86400000).toISOString().slice(0, 10);
+      const cs = document.getElementById('inpStartDate').value;
+      const ce = document.getElementById('inpEndDate').value;
+
+      return (rows || []).filter(r => {
+        if (activeCohort !== 'all' && r.sec !== activeCohort) return false;
+        const dt = r.dt || '';
+        if (activePeriod === 'today' && dt !== todayIso) return false;
+        if (activePeriod === '7d' && dt && dt < sevenDaysAgo) return false;
+        if (activePeriod === 'month' && !dt.startsWith(monthPrefix)) return false;
+        if (activePeriod === 'custom') {
+          if (cs && dt < cs) return false;
+          if (ce && dt > ce) return false;
+        }
+        return true;
+      });
+    }
+
+    function analyzeNqasData(recs, feedbackRows, q52Key) {
+      const st = computeDashboardStats(recs, q52Key);
+      const patSeries = buildBeforeAfterSeries(st.secA, PATIENT_DIMS);
+      const staffSeries = buildBeforeAfterSeries(st.secB, STAFF_DIMS);
+
+      const patTopGains = [...patSeries].filter(d => d.delta !== null).sort((a, b) => b.delta - a.delta).slice(0, 5);
+      const patLowScores = [...patSeries].filter(d => d.after !== null).sort((a, b) => a.after - b.after);
+      const patGapDims = patLowScores.filter(d => d.after < 3.8);
+
+      const staffTopGains = [...staffSeries].filter(d => d.delta !== null).sort((a, b) => b.delta - a.delta).slice(0, 5);
+      const staffLowScores = [...staffSeries].filter(d => d.after !== null).sort((a, b) => a.after - b.after);
+      const staffGapDims = staffLowScores.filter(d => d.after < 3.8);
+
+      const rightsItems = [
+        { label: 'Free Schemes Info (Q29)', answered: st.secA.filter(r => r.q29 === 'Yes' || r.q29 === 'No'), okFn: r => r.q29 === 'Yes' },
+        { label: 'Informed Consent Taken (Q30)', answered: st.secA.filter(r => r.q30 === 'Yes' || r.q30 === 'No'), okFn: r => r.q30 === 'Yes' },
+        { label: 'Informed of Available Services (Q31)', answered: st.secA.filter(r => r.q31 === 'Yes' || r.q31 === 'No'), okFn: r => r.q31 === 'Yes' },
+        { label: 'Aware of Complaint Box (Q32)', answered: st.secA.filter(r => r.q32 === 'Yes' || r.q32 === 'No'), okFn: r => r.q32 === 'Yes' },
+        { label: 'Referral Support Given (Q33)', answered: st.secA.filter(r => r.q33 === 'Yes' || r.q33 === 'No'), okFn: r => r.q33 === 'Yes' },
+        { label: 'Zero Out-of-Pocket Expense (Q28)', answered: st.secA.filter(r => r.q28 === 'Yes' || r.q28 === 'No'), okFn: r => r.q28 === 'No' }
+      ].map(item => ({
+        label: item.label,
+        n: item.answered.length,
+        pct: item.answered.length ? (item.answered.filter(item.okFn).length * 100 / item.answered.length) : null
+      }));
+
+      const quizBreakdown = QUIZ_QUESTIONS.map(q => {
+        const answered = st.secB.filter(r => r[q.key]);
+        const pct = answered.length ? (answered.filter(r => q.match(r[q.key], q52Key)).length * 100 / answered.length) : null;
+        return { key: q.key, label: q.label, n: answered.length, pct };
+      });
+
+      const impMeans = STAFF_IMPACTS.map(([k, label]) => ({
+        key: k,
+        label,
+        val: mean(st.secB.map(r => r.imp && r.imp[k]).filter(Boolean))
+      }));
+      const impMap = Object.fromEntries(impMeans.map(x => [x.key, x.val]));
+
+      const desigGroups = {};
+      st.secB.forEach(r => {
+        const d = r.desig || 'Other';
+        if (!desigGroups[d]) desigGroups[d] = [];
+        desigGroups[d].push(scoreStaffQuiz(r, q52Key).pct);
+      });
+      const roleSummary = Object.entries(desigGroups).map(([role, arr]) => ({
+        role,
+        n: arr.length,
+        quizPct: mean(arr)
+      }));
+
+      const hk = st.secB.filter(r => r.q55 || r.q56);
+      const hkBmwPct = hk.length ? (hk.filter(r => r.q55 === 'Yes').length * 100 / hk.length) : null;
+      const hkHepPct = hk.length ? (hk.filter(r => r.q56 === 'Yes').length * 100 / hk.length) : null;
+
+      // Dynamic Data Story Sentences
+      const patStory = [];
+      if (st.nA > 0) {
+        patStory.push(
+          `Across ${st.nA} patient responses, overall post-NQAS service quality (Q27) averages ${st.patAfterQ27 !== null ? st.patAfterQ27.toFixed(2) : 'N/A'}/5.0` +
+          (st.patDelta27 !== null ? ` (+${st.patDelta27.toFixed(2)} paired gain over pre-NQAS care).` : '.')
+        );
+        if (patTopGains[0]) {
+          patStory.push(`Biggest patient win: "${patTopGains[0].label.replace(/^\d+\.\s*/, '')}" (+${patTopGains[0].delta.toFixed(2)}, reaching ${patTopGains[0].after.toFixed(2)}/5).`);
+        }
+        if (st.zeroOopePct !== null) {
+          patStory.push(
+            st.zeroOopePct >= 90
+              ? `Strong financial protection: ${st.zeroOopePct.toFixed(1)}% of patients reported zero out-of-pocket expenditure on medicines/diagnostics.`
+              : `OOPE Alert: Only ${st.zeroOopePct.toFixed(1)}% reported zero out-of-pocket expense (Q28) - drug/diagnostic stockouts need immediate review.`
+          );
+        }
+        if (st.recYesPct !== null) {
+          patStory.push(`Citizen trust remains ${st.recYesPct.toFixed(1)}% ("Would Recommend")${st.betterPct !== null ? `, with ${st.betterPct.toFixed(1)}% rating the facility Better or Much Better post-NQAS.` : '.'}`);
+        }
+      } else {
+        patStory.push('No Patient (Section A) responses fall within the selected date/cohort filter.');
+      }
+
+      const staffStory = [];
+      if (st.nB > 0) {
+        staffStory.push(
+          `Across ${st.nB} hospital staff responses, perceived workplace quality (Q31) averages ${st.staffQual31 !== null ? st.staffQual31.toFixed(2) : 'N/A'}/5.0` +
+          (st.staffDelta31 !== null ? ` (+${st.staffDelta31.toFixed(2)} vs pre-NQAS)` : '') +
+          `, alongside staff job satisfaction (Q32) at ${st.staffJob32 !== null ? st.staffJob32.toFixed(2) : 'N/A'}/5.0.`
+        );
+        if (st.quizMeanPct !== null) {
+          const weakQuiz = quizBreakdown.filter(q => q.pct !== null && q.pct < 80);
+          staffStory.push(
+            weakQuiz.length
+              ? `Clinical knowledge quiz (Q47-Q52) averages ${st.quizMeanPct.toFixed(1)}%, with gaps in ${weakQuiz.map(w => w.label.replace(/^Q\d+\s*/, '')).join(', ')}.`
+              : `Staff clinical knowledge (BMW, WHO 5 Moments, NQAS Areas) is strong at ${st.quizMeanPct.toFixed(1)}% average accuracy.`
+          );
+        }
+        const wl = impMap['37'], pp = impMap['38'], sust = impMap['41'];
+        if ((wl && wl >= 3.5) || (pp && pp >= 3.5) || (sust && sust >= 3.0)) {
+          staffStory.push(
+            `Sustainability watch: Staff report documentation/workload strain (Workload Q37: ${wl ? wl.toFixed(2) : 'N/A'}/5, Paperwork Q38: ${pp ? pp.toFixed(2) : 'N/A'}/5` +
+            `${sust ? `, Assessment-only risk Q41: ${sust.toFixed(2)}/5` : ''}).`
+          );
+        }
+      } else {
+        staffStory.push('No Hospital Staff (Section B) responses fall within the selected date/cohort filter.');
+      }
+
+      // Automated Prioritized Action Matrix
+      const actions = [];
+      const pushAction = (priority, domain, evidence, action, owner) => {
+        actions.push({ priority, domain, evidence, action, owner });
+      };
+
+      if (st.zeroOopePct !== null && st.zeroOopePct < 90) {
+        pushAction(
+          st.zeroOopePct < 75 ? 'CRITICAL' : 'HIGH',
+          'Patient OOPE (Q28)',
+          `Zero-OOPE is ${st.zeroOopePct.toFixed(1)}% (target >= 90%).`,
+          'Audit essential drug list (EDL) & in-house diagnostic reagent stockouts; display Free Drugs & Tests charter prominently at OPD.',
+          'MOIC / Pharmacist'
+        );
+      }
+
+      rightsItems.filter(r => r.label !== 'Zero Out-of-Pocket Expense (Q28)' && r.pct !== null && r.pct < 85).forEach(r => {
+        pushAction(
+          r.pct < 70 ? 'CRITICAL' : 'HIGH',
+          'Patient Rights',
+          `${r.label}: ${r.pct.toFixed(1)}% compliance (n=${r.n}).`,
+          r.label.includes('Complaint')
+            ? 'Install visible bilingual Complaint/Suggestion Box at OPD waiting hall with QR feedback display and weekly opening log.'
+            : 'Enforce verbal & written informed consent, scheme counselling, and service display board briefings during registration.',
+          'CHO / Matron / Helpdesk'
+        );
+      });
+
+      patGapDims.slice(0, 3).forEach(d => {
+        pushAction(
+          d.after < 3.4 ? 'CRITICAL' : 'MODERATE',
+          'Patient Service',
+          `"${d.label}" scored ${d.after.toFixed(2)}/5.0 (target >= 3.8).`,
+          /19\.|20\.|21\./.test(d.label)
+            ? 'Enforce 2-hourly toilet Swachhata checklist, safe drinking water refilling log, and shaded patient seating review.'
+            : /10\./.test(d.label)
+            ? 'Streamline OPD registration queues with token callouts / Scan & Share QR pre-registration to cut wait time.'
+            : `Conduct root-cause facility walk-through on "${d.label.replace(/^\d+\.\s*/, '')}" and track 30-day re-audit.`,
+          'MOIC / Facility In-Charge'
+        );
+      });
+
+      quizBreakdown.filter(q => q.pct !== null && q.pct < 80).forEach(q => {
+        pushAction(
+          q.pct < 65 ? 'CRITICAL' : 'HIGH',
+          'Staff Competency',
+          `${q.label} accuracy is ${q.pct.toFixed(1)}% (target >= 80%).`,
+          'Deliver 20-minute hands-on bedside refresher during weekly quality huddle and paste laminated visual SOP posters at BMW/handwash stations.',
+          'Infection Control Nurse / DQAC'
+        );
+      });
+
+      if (hkBmwPct !== null && (hkBmwPct < 90 || (hkHepPct !== null && hkHepPct < 90))) {
+        pushAction(
+          'HIGH',
+          'Housekeeping Safety',
+          `BMW Training: ${hkBmwPct.toFixed(0)}% | Hep-B Vaccination: ${hkHepPct !== null ? hkHepPct.toFixed(0) : 'N/A'}%.`,
+          'Complete 100% Hepatitis-B vaccination coverage and practical PPE/BMW segregation drill for all outsourced/housekeeping staff.',
+          'MOIC / BMW Nodal Officer'
+        );
+      }
+
+      if ((impMap['37'] && impMap['37'] >= 3.5) || (impMap['38'] && impMap['38'] >= 3.5) || (impMap['41'] && impMap['41'] >= 3.0)) {
+        pushAction(
+          'MODERATE',
+          'Sustainability & Workload',
+          `Workload Q37: ${(impMap['37'] || 0).toFixed(2)}/5 | Paperwork Q38: ${(impMap['38'] || 0).toFixed(2)}/5 | Assessment-only Q41: ${(impMap['41'] || 0).toFixed(2)}/5.`,
+          'Eliminate duplicate manual registers via digital templates and institutionalize brief monthly internal NQAS self-audits to prevent post-certification dip.',
+          'DQAC / State Nodal Officer'
+        );
+      }
+
+      staffGapDims.slice(0, 3).forEach(d => {
+        pushAction(
+          d.after < 3.4 ? 'CRITICAL' : 'MODERATE',
+          'Workplace Quality',
+          `"${d.label}" scored ${d.after.toFixed(2)}/5.0.`,
+          /23\.|24\./.test(d.label)
+            ? 'Conduct quarterly fire extinguisher & mock evacuation drill; review staff safety lighting and duty-room locks.'
+            : /12\.|13\./.test(d.label)
+            ? 'Replenish PPE buffer stock and calibrate/repair non-functional clinical equipment under AMC.'
+            : `Address facility gap on "${d.label.replace(/^\d+\.\s*/, '')}" in monthly review meeting.`,
+          'Facility Manager / DQAC'
+        );
+      });
+
+      if (!actions.length) {
+        pushAction(
+          'SUSTAIN',
+          'Quality Maintenance',
+          'All measured patient, safety, rights & staff quiz metrics exceed benchmark targets (>= 3.8/5 & >= 80%).',
+          'Continue monthly internal peer audits, reward high-performing CHOs/ANMs (Q29), and track post-NQAS sustainability quarterly.',
+          'MOIC / DQAC'
+        );
+      }
+
+      const filteredFeedback = filterFeedbackForPeriod(feedbackRows).filter(r =>
+        (r.improved && r.improved !== '-') || (r.needsWork && r.needsWork !== '-') ||
+        (r.positive && r.positive !== '-') || (r.challenge && r.challenge !== '-') ||
+        (r.suggestion && r.suggestion !== '-')
+      );
+
+      return {
+        st, patSeries, staffSeries, patTopGains, patLowScores, staffTopGains, staffLowScores,
+        rightsItems, quizBreakdown, impMeans, roleSummary, hkBmwPct, hkHepPct,
+        patStory, staffStory, actions, filteredFeedback
+      };
+    }
+
+    function captureCanvasPng(canvasId) {
+      const c = document.getElementById(canvasId);
+      if (!c || !c.width || !c.height || typeof c.toDataURL !== 'function') return '';
+      try {
+        return c.toDataURL('image/png', 1.0);
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function addNqasPdfFooters(doc) {
+      const totalPages = doc.internal.getNumberOfPages();
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i);
+        doc.setDrawColor(203, 213, 225);
+        doc.setLineWidth(0.35);
+        doc.line(14, pageH - 14.5, pageW - 14, pageH - 14.5);
+
+        try {
+          if (PMU_ABDM_LOGO_B64) {
+            doc.addImage(PMU_ABDM_LOGO_B64, 'JPEG', 14, pageH - 12.8, 8.2, 8.2);
+          }
+        } catch (_) {}
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(15, 60, 110);
+        doc.text('Developed by PMU, ABDM DNH and DD', 24.5, pageH - 7.6);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(100, 116, 139);
+        doc.text(`Dept. of Health & Family Welfare, U.T. of DNH & DD  |  Page ${i} of ${totalPages}`, pageW - 14, pageH - 7.6, { align: 'right' });
+      }
+    }
+
+    function drawPdfHeaderBanner(doc, deptTitle, reportTitle, metaLine) {
+      const pageW = doc.internal.pageSize.getWidth();
+      doc.setFillColor(249, 115, 22); doc.rect(0, 0, pageW / 3, 2.2, 'F');
+      doc.setFillColor(2, 132, 199); doc.rect(pageW / 3, 0, pageW / 3, 2.2, 'F');
+      doc.setFillColor(5, 150, 105); doc.rect((pageW * 2) / 3, 0, pageW / 3, 2.2, 'F');
+
+      doc.setFillColor(15, 60, 110);
+      doc.rect(0, 2.2, pageW, 27, 'F');
+
+      // Right-aligned "Developed by PMU, ABDM DNH and DD" + ABDM Logo in Header
+      try {
+        if (PMU_ABDM_LOGO_B64) {
+          doc.addImage(PMU_ABDM_LOGO_B64, 'JPEG', pageW - 24, 5.2, 10, 10);
+        }
+      } catch (_) {}
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.2);
+      doc.setTextColor(191, 219, 254);
+      doc.text('Developed by', pageW - 26.5, 8.6, { align: 'right' });
+      doc.setFontSize(8);
+      doc.setTextColor(255, 255, 255);
+      doc.text('PMU, ABDM DNH and DD', pageW - 26.5, 13, { align: 'right' });
+
+      // Left-aligned Department & Report Titles
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.text(pdfSafe(deptTitle), 14, 10.5);
+
+      doc.setFontSize(9.5);
+      doc.setTextColor(219, 234, 254);
+      doc.text(pdfSafe(reportTitle), 14, 17);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.8);
+      doc.setTextColor(191, 219, 254);
+      doc.text(pdfSafe(metaLine), 14, 23.5);
+
+      return 34;
+    }
+
+    function drawPdfKpiRow(doc, y, cards) {
+      const pageW = doc.internal.pageSize.getWidth();
+      const gap = 3.5;
+      const boxW = (pageW - 28 - gap * (cards.length - 1)) / cards.length;
+      const boxH = 20;
+      cards.forEach((c, idx) => {
+        const x = 14 + idx * (boxW + gap);
+        doc.setFillColor(248, 250, 252);
+        doc.setDrawColor(203, 213, 225);
+        doc.roundedRect(x, y, boxW, boxH, 2, 2, 'FD');
+
+        doc.setFillColor(...c.accent);
+        doc.rect(x, y, boxW, 1.5, 'F');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7.2);
+        doc.setTextColor(100, 116, 139);
+        doc.text(pdfSafe(c.label.toUpperCase()), x + 3, y + 6);
+
+        doc.setFontSize(12.5);
+        doc.setTextColor(15, 60, 110);
+        doc.text(pdfSafe(c.value), x + 3, y + 12.8);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7);
+        doc.setTextColor(71, 85, 105);
+        doc.text(pdfSafe(c.sub), x + 3, y + 17.6);
+      });
+      return y + boxH + 5;
+    }
+
+    function drawPdfSectionHeading(doc, y, title) {
+      const pageH = doc.internal.pageSize.getHeight();
+      if (y > pageH - 36) { doc.addPage(); y = 16; }
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.setTextColor(15, 60, 110);
+      doc.text(pdfSafe(title), 14, y);
+      doc.setDrawColor(29, 78, 216);
+      doc.setLineWidth(0.45);
+      doc.line(14, y + 1.8, 72, y + 1.8);
+      return y + 6;
+    }
+
+    function drawPdfStoryBox(doc, y, bullets) {
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const textW = pageW - 36;
+      const linesList = bullets.map(b => doc.splitTextToSize(`- ${pdfSafe(b)}`, textW));
+      const totalLines = linesList.reduce((acc, l) => acc + l.length, 0);
+      const boxH = Math.max(16, totalLines * 4.4 + 6);
+
+      if (y + boxH > pageH - 22) { doc.addPage(); y = 16; }
+
+      doc.setFillColor(239, 246, 255);
+      doc.setDrawColor(191, 219, 254);
+      doc.roundedRect(14, y, pageW - 28, boxH, 2.5, 2.5, 'FD');
+      doc.setFillColor(29, 78, 216);
+      doc.rect(14, y, 2, boxH, 'F');
+
+      let cy = y + 5.5;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.6);
+      doc.setTextColor(30, 41, 59);
+      linesList.forEach(wrapped => {
+        doc.text(wrapped, 19, cy);
+        cy += wrapped.length * 4.4;
+      });
+      return y + boxH + 6;
+    }
+
+    function runAutoTable(doc, opts) {
+      if (typeof doc.autoTable === 'function') {
+        doc.autoTable(opts);
+        return doc.lastAutoTable ? doc.lastAutoTable.finalY + 6 : opts.startY + 20;
+      }
+      if (window.jspdf && typeof window.jspdf.autoTable === 'function') {
+        window.jspdf.autoTable(doc, opts);
+        return doc.lastAutoTable ? doc.lastAutoTable.finalY + 6 : opts.startY + 20;
+      }
+      return opts.startY + 12;
+    }
+
+    function drawSignOffBlock(doc, y) {
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      if (y > pageH - 50) { doc.addPage(); y = 18; }
+      y += 4;
+      doc.setDrawColor(203, 213, 225);
+      doc.setFillColor(248, 250, 252);
+      doc.roundedRect(14, y, pageW - 28, 32, 2, 2, 'FD');
+
+      const colW = (pageW - 28) / 3;
+      const labels = ['Prepared & Analysed By', 'Reviewed By', 'Submitted To'];
+      labels.forEach((head, i) => {
+        const cx = 18 + i * colW;
+        const lineEnd = cx + colW - 10;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.2);
+        doc.setTextColor(15, 60, 110);
+        doc.text(head, cx, y + 6.5);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.2);
+        doc.setTextColor(100, 116, 139);
+        doc.setDrawColor(148, 163, 184);
+        doc.text('Signature:', cx, y + 16.5);
+        doc.line(cx + 14, y + 16.5, lineEnd, y + 16.5);
+        doc.text('Name:', cx, y + 22.5);
+        doc.line(cx + 10, y + 22.5, lineEnd, y + 22.5);
+        doc.text('Designation:', cx, y + 28.5);
+        doc.line(cx + 17, y + 28.5, lineEnd, y + 28.5);
+      });
+    }
+
+    let activeReportType = 'master';
+
+    function formatActionTableRows(actions) {
+      return actions.map(a => [a.priority, a.domain, a.evidence, a.action, a.owner]);
+    }
+
+    function buildEditableReportModel(reportType, data) {
+      const { st } = data;
+      const titleMap = {
+        master: 'NQAS Certification Impact - Master Executive Story & Action Brief',
+        patient: 'NQAS Patient Experience, Zero-OOPE & Citizen Rights Brief',
+        staff: 'NQAS Staff Competency, BMW Safety & Sustainability Brief'
+      };
+      const patActions = data.actions.filter(a => /Patient|OOPE|Rights/i.test(a.domain));
+      const staffActions = data.actions.filter(a => /Staff|Housekeeping|Sustainability|Workplace|Quality/i.test(a.domain));
+
+      let kpis = [];
+      let storyBullets = [];
+      const sections = [];
+
+      if (reportType === 'master') {
+        kpis = [
+          { label: 'Total Surveyed', value: `${st.total}`, sub: `${st.nA} Patients | ${st.nB} Staff`, color: '#0f3c6e' },
+          { label: 'Patient Quality Q27', value: st.patAfterQ27 !== null ? `${st.patAfterQ27.toFixed(2)}/5` : 'N/A', sub: st.patDelta27 !== null ? `Gain +${st.patDelta27.toFixed(2)} vs Before` : 'After NQAS', color: '#1d4ed8' },
+          { label: 'Zero OOPE (Q28)', value: st.zeroOopePct !== null ? `${st.zeroOopePct.toFixed(1)}%` : 'N/A', sub: `Recommend: ${st.recYesPct !== null ? st.recYesPct.toFixed(1) + '%' : 'N/A'}`, color: '#059669' },
+          { label: 'Staff Quality & Quiz', value: st.staffQual31 !== null ? `${st.staffQual31.toFixed(2)}/5` : 'N/A', sub: `MCQ Score: ${st.quizMeanPct !== null ? st.quizMeanPct.toFixed(1) + '%' : 'N/A'}`, color: '#7c3aed' }
+        ];
+        storyBullets = [...data.patStory, ...data.staffStory];
+
+        if (data.patTopGains.length) {
+          const patMix = [...data.patTopGains.slice(0, 3), ...data.patLowScores.slice(0, 3)];
+          sections.push({
+            id: 'tblScorecard',
+            title: 'Top Patient Gains vs. Priority Watch Areas',
+            cols: ['Patient Service Dimension', 'Before NQAS', 'After NQAS', 'Gain (Delta)', 'Assessment'],
+            rows: patMix.map(d => [
+              d.label,
+              d.before !== null ? d.before.toFixed(2) : '-',
+              d.after !== null ? d.after.toFixed(2) : '-',
+              d.delta !== null ? `${d.delta >= 0 ? '+' : ''}${d.delta.toFixed(2)}` : '-',
+              d.after !== null && d.after < 3.8 ? 'Needs Focus' : 'Strong Impact'
+            ])
+          });
+        }
+        sections.push({
+          id: 'tblActions',
+          isActionTable: true,
+          title: 'Prioritized Improvement Action Plan for Higher Authorities',
+          cols: ['Priority', 'Area', 'Data Evidence', 'Recommended Action Step', 'Target Owner'],
+          rows: formatActionTableRows(data.actions)
+        });
+        if (data.filteredFeedback.length) {
+          sections.push({
+            id: 'tblFeedback',
+            title: 'Key Voice of Citizen & Staff (Admin Feedback Excerpts)',
+            cols: ['Date', 'Cohort', 'Positive Highlight', 'Challenge / Suggestion'],
+            rows: data.filteredFeedback.slice(0, 8).map(f => [
+              f.dt || '-',
+              f.sec === 'A' ? 'Patient' : `Staff (${f.profile})`,
+              (f.sec === 'A' ? f.improved : f.positive) || '-',
+              (f.sec === 'A' ? f.needsWork : [f.challenge, f.suggestion].filter(Boolean).join(' | ')) || '-'
+            ])
+          });
+        }
+      } else if (reportType === 'patient') {
+        const usedActions = patActions.length ? patActions : [data.actions[data.actions.length - 1]];
+        kpis = [
+          { label: 'Patient Responses', value: `${st.nA}`, sub: 'Section A Sample', color: '#0f3c6e' },
+          { label: 'Overall Quality Q27', value: st.patAfterQ27 !== null ? `${st.patAfterQ27.toFixed(2)}/5` : 'N/A', sub: st.patDelta27 !== null ? `Gain +${st.patDelta27.toFixed(2)}` : 'After NQAS', color: '#1d4ed8' },
+          { label: 'Zero OOPE (Q28)', value: st.zeroOopePct !== null ? `${st.zeroOopePct.toFixed(1)}%` : 'N/A', sub: 'Free Drugs & Labs', color: '#059669' },
+          { label: 'Citizen Loyalty Q35', value: st.recYesPct !== null ? `${st.recYesPct.toFixed(1)}%` : 'N/A', sub: `Better: ${st.betterPct !== null ? st.betterPct.toFixed(1) + '%' : 'N/A'}`, color: '#d97706' }
+        ];
+        storyBullets = [...data.patStory];
+        sections.push({
+          id: 'tblRights',
+          title: 'Free Care, Consent & Patient Rights Audit (Q28-Q33)',
+          cols: ['Citizen Rights / Financial Protection Indicator', 'Responses (n)', 'Positive Rate', 'Benchmark Status'],
+          rows: data.rightsItems.map(r => [
+            r.label,
+            String(r.n),
+            r.pct !== null ? `${r.pct.toFixed(1)}%` : '-',
+            r.pct === null ? 'No Data' : r.pct >= 85 ? 'Compliant' : r.pct >= 70 ? 'Watchlist' : 'Action Required'
+          ])
+        });
+        sections.push({
+          id: 'tblPatAllDims',
+          title: 'All 19 Patient Dimensions - Before vs. After NQAS (Q9-Q27)',
+          cols: ['Service Dimension', 'Before', 'After', 'Delta Gain', 'Status'],
+          rows: [...data.patSeries].sort((a, b) => (b.delta ?? -99) - (a.delta ?? -99)).map(d => [
+            d.label,
+            d.before !== null ? d.before.toFixed(2) : '-',
+            d.after !== null ? d.after.toFixed(2) : '-',
+            d.delta !== null ? `${d.delta >= 0 ? '+' : ''}${d.delta.toFixed(2)}` : '-',
+            d.after === null ? '-' : d.after < 3.8 ? 'Gap Area' : 'Satisfactory'
+          ])
+        });
+        sections.push({
+          id: 'tblActions',
+          isActionTable: true,
+          title: 'Citizen-Care Action Plan',
+          cols: ['Priority', 'Focus Area', 'Data Evidence', 'Recommended Improvement', 'Owner'],
+          rows: formatActionTableRows(usedActions)
+        });
+        const patFb = data.filteredFeedback.filter(f => f.sec === 'A').slice(0, 6);
+        if (patFb.length) {
+          sections.push({
+            id: 'tblFeedback',
+            title: 'Patient Written Feedback (Admin Excerpts)',
+            cols: ['Date', 'Profile', 'What Improved', 'Needs Improvement'],
+            rows: patFb.map(f => [f.dt || '-', f.profile || '-', f.improved || '-', f.needsWork || '-'])
+          });
+        }
+      } else {
+        const usedActions = staffActions.length ? staffActions : [data.actions[data.actions.length - 1]];
+        const impMap = Object.fromEntries(data.impMeans.map(x => [x.key, x.val]));
+        kpis = [
+          { label: 'Staff Surveyed', value: `${st.nB}`, sub: 'Section B Sample', color: '#0f3c6e' },
+          { label: 'Facility Quality Q31', value: st.staffQual31 !== null ? `${st.staffQual31.toFixed(2)}/5` : 'N/A', sub: st.staffDelta31 !== null ? `Gain +${st.staffDelta31.toFixed(2)}` : 'After NQAS', color: '#ea580c' },
+          { label: 'Job Satisfaction Q32', value: st.staffJob32 !== null ? `${st.staffJob32.toFixed(2)}/5` : 'N/A', sub: `Workload Q37: ${impMap['37'] ? impMap['37'].toFixed(2) : 'N/A'}`, color: '#4f46e5' },
+          { label: 'Clinical Quiz Avg', value: st.quizMeanPct !== null ? `${st.quizMeanPct.toFixed(1)}%` : 'N/A', sub: 'BMW, WHO & NQAS MCQs', color: '#059669' }
+        ];
+        storyBullets = [...data.staffStory];
+        sections.push({
+          id: 'tblQuiz',
+          title: 'Clinical Knowledge Audit by Topic (Q47-Q52) & Staff Role',
+          cols: ['Knowledge Question / Cadre Metric', 'Responses (n)', 'Accuracy / Score', 'Action Trigger'],
+          rows: [
+            ...data.quizBreakdown.map(q => [q.label, String(q.n), q.pct !== null ? `${q.pct.toFixed(1)}%` : '-', q.pct === null ? '-' : q.pct < 80 ? 'Refresher Training' : 'Meets Benchmark']),
+            ...data.roleSummary.map(r => [`Cadre Avg: ${r.role}`, String(r.n), r.quizPct !== null ? `${r.quizPct.toFixed(1)}%` : '-', r.quizPct !== null && r.quizPct < 80 ? 'Cadre Coaching' : 'Proficient'])
+          ]
+        });
+        sections.push({
+          id: 'tblStaffAllDims',
+          title: 'Workplace & Quality Systems - Before vs. After (Q8-Q32)',
+          cols: ['Workplace Dimension', 'Before', 'After', 'Delta Gain', 'Status'],
+          rows: [...data.staffSeries].sort((a, b) => (a.after ?? 99) - (b.after ?? 99)).map(d => [
+            d.label,
+            d.before !== null ? d.before.toFixed(2) : '-',
+            d.after !== null ? d.after.toFixed(2) : '-',
+            d.delta !== null ? `${d.delta >= 0 ? '+' : ''}${d.delta.toFixed(2)}` : '-',
+            d.after === null ? '-' : d.after < 3.8 ? 'Gap Area' : 'Healthy'
+          ])
+        });
+        sections.push({
+          id: 'tblActions',
+          isActionTable: true,
+          title: 'Workforce, BMW Safety & Training Action Matrix',
+          cols: ['Priority', 'Focus Area', 'Data Evidence', 'Recommended Step', 'Target Owner'],
+          rows: formatActionTableRows(usedActions)
+        });
+        const staffFb = data.filteredFeedback.filter(f => f.sec === 'B').slice(0, 6);
+        if (staffFb.length) {
+          sections.push({
+            id: 'tblFeedback',
+            title: 'Staff Written Challenges & Suggestions (Admin Excerpts)',
+            cols: ['Date', 'Staff Profile', 'Challenge Faced', 'Suggestion'],
+            rows: staffFb.map(f => [f.dt || '-', f.profile || '-', f.challenge || '-', f.suggestion || '-'])
+          });
+        }
+      }
+
+      return { title: titleMap[reportType] || titleMap.master, kpis, storyBullets, sections };
+    }
+
+    function buildEditableRowHtml(cells) {
+      const tds = cells.map(v => `<td contenteditable="true">${escHtml(v)}</td>`).join('');
+      return `<tr>${tds}<td class="re-act-col no-print" style="width:30px; text-align:center;"><button type="button" class="re-del-btn" title="Delete row" onclick="removeReportRow(this)">&times;</button></td></tr>`;
+    }
+
+    function buildEditableBulletHtml(text) {
+      return `<li class="re-story-item"><div class="re-story-row"><span class="re-bullet-txt" contenteditable="true" style="flex:1;">${escHtml(text)}</span><button type="button" class="re-del-btn no-print" title="Delete point" onclick="removeReportBullet(this)">&times;</button></div></li>`;
+    }
+
+    function renderEditableReportHtml(reportType) {
+      const recs = getFilteredRecords();
+      const data = analyzeNqasData(recs, adminFeedbackRows, getQ52Key());
+      const model = buildEditableReportModel(reportType, data);
+      const { st } = data;
+      const scopeLabel = getActiveScopeLabel();
+      const genDate = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      const snapTxt = currentSnapshot.isDemo ? 'Sample Preview Data' : `Snapshot: ${currentSnapshot.lastRefreshedAt || 'Live'}`;
+
+      document.getElementById('reHeaderDept').textContent = 'Department of Health & Family Welfare, U.T. of DNH & DD';
+      document.getElementById('reHeaderTitle').textContent = model.title;
+      document.getElementById('reHeaderMeta').textContent = `Scope: ${scopeLabel} | Responses: ${st.total} (${st.nA} Patients, ${st.nB} Staff) | ${snapTxt} | Generated: ${genDate}`;
+
+      const kpiHtml = model.kpis.map(k => `
+        <div class="re-kpi-card" style="border-top-color:${k.color};">
+          <div contenteditable="true" style="font-size:10.5px; font-weight:800; text-transform:uppercase; color:#64748b;">${escHtml(k.label)}</div>
+          <div class="re-kpi-val" contenteditable="true" style="font-size:20px; font-weight:800; color:#0f3c6e; margin:2px 0;">${escHtml(k.value)}</div>
+          <div class="re-kpi-sub" contenteditable="true" style="font-size:11px; color:#475569; font-weight:600;">${escHtml(k.sub)}</div>
+        </div>
+      `).join('');
+
+      const storyHtml = `
+        <div class="re-sec-head">
+          <h3 contenteditable="true">1. Executive Story &amp; Impact Summary</h3>
+          <button type="button" class="re-mini-btn no-print" onclick="addEditableStoryBullet()">+ Add Point</button>
+        </div>
+        <div class="re-story-box">
+          <ul id="reStoryList" class="re-story-list">
+            ${model.storyBullets.map(buildEditableBulletHtml).join('')}
+          </ul>
+        </div>`;
+
+      const sectionsHtml = model.sections.map((sec, idx) => `
+        <div class="re-section" data-sec-id="${escHtml(sec.id)}" ${sec.isActionTable ? 'data-action-table="1"' : ''}>
+          <div class="re-sec-head">
+            <h3 contenteditable="true">${idx + 2}. ${escHtml(sec.title)}</h3>
+            <button type="button" class="re-mini-btn no-print" onclick="addEditableTableRow('${escHtml(sec.id)}')">+ Add Row</button>
+          </div>
+          <table id="${escHtml(sec.id)}" class="re-table">
+            <thead>
+              <tr>
+                ${sec.cols.map(c => `<th contenteditable="true">${escHtml(c)}</th>`).join('')}
+                <th class="re-act-col no-print" style="width:32px; text-align:center;">Del</th>
+              </tr>
+            </thead>
+            <tbody>${sec.rows.map(buildEditableRowHtml).join('')}</tbody>
+          </table>
+        </div>
+      `).join('');
+
+      const signOffHtml = `
+        <div class="re-signoff-grid">
+          <div class="re-sign-col">
+            <div class="re-sign-title">Prepared &amp; Analysed By</div>
+            <div class="re-sign-line">Signature:</div>
+            <div class="re-sign-line">Name:</div>
+            <div class="re-sign-line">Designation:</div>
+          </div>
+          <div class="re-sign-col">
+            <div class="re-sign-title">Reviewed By</div>
+            <div class="re-sign-line">Signature:</div>
+            <div class="re-sign-line">Name:</div>
+            <div class="re-sign-line">Designation:</div>
+          </div>
+          <div class="re-sign-col">
+            <div class="re-sign-title">Submitted To</div>
+            <div class="re-sign-line">Signature:</div>
+            <div class="re-sign-line">Name:</div>
+            <div class="re-sign-line">Designation:</div>
+          </div>
+        </div>
+        <div class="re-doc-footer">
+          <div style="display:flex; align-items:center; gap:8px; font-weight:700; color:#0f3c6e;">
+            <img src="./abdm-logo.jpg" alt="ABDM" style="width:22px; height:22px; border-radius:4px; object-fit:cover;" onerror="this.src=PMU_ABDM_LOGO_B64">
+            <span>Developed by PMU, ABDM DNH and DD</span>
+          </div>
+          <span>Department of Health &amp; Family Welfare, U.T. of DNH &amp; DD</span>
+        </div>`;
+
+      document.getElementById('reportEditorBody').innerHTML = `
+        <div id="reKpiGrid" class="re-kpi-grid">${kpiHtml}</div>
+        ${storyHtml}
+        ${sectionsHtml}
+        ${signOffHtml}`;
+    }
+
+    function openEditableReport(reportType) {
+      if (!isAdminLoggedIn) { openAdminModal(); return; }
+      activeReportType = reportType || 'master';
+      renderEditableReportHtml(activeReportType);
+      document.getElementById('reportEditorOverlay').classList.remove('hidden');
+      if (document.body && document.body.classList) document.body.classList.add('report-editor-open');
+    }
+
+    function closeEditableReport() {
+      const ov = document.getElementById('reportEditorOverlay');
+      if (ov) ov.classList.add('hidden');
+      if (document.body && document.body.classList) document.body.classList.remove('report-editor-open');
+    }
+
+    function resetEditableReport() {
+      renderEditableReportHtml(activeReportType);
+    }
+
+    function removeReportRow(btn) {
+      const tr = btn && btn.closest ? btn.closest('tr') : null;
+      if (tr) tr.remove();
+    }
+
+    function removeReportBullet(btn) {
+      const li = btn && btn.closest ? btn.closest('li') : null;
+      if (li) li.remove();
+    }
+
+    function focusAndScrollEditableEl(el) {
+      if (!el) return;
+      if (typeof el.scrollIntoView === 'function') {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      if (typeof el.focus === 'function') {
+        el.focus();
+      }
+    }
+
+    function addEditableStoryBullet() {
+      const list = document.getElementById('reStoryList');
+      if (!list) return;
+      list.insertAdjacentHTML('beforeend', buildEditableBulletHtml('New executive insight / observation (click to edit)...'));
+      const newLi = list.lastElementChild;
+      const span = newLi && newLi.querySelector ? newLi.querySelector('.re-bullet-txt') : null;
+      focusAndScrollEditableEl(span || newLi);
+    }
+
+    function addEditableTableRow(tblId) {
+      const tbl = document.getElementById(tblId);
+      if (!tbl) return;
+      const ths = tbl.querySelectorAll('thead th:not(.re-act-col)');
+      const colCount = ths.length || 4;
+      const defaults = tblId === 'tblActions'
+        ? ['MODERATE', 'Focus Area', 'Supporting observation...', 'Action step to take...', 'Responsible Officer']
+        : Array.from({ length: colCount }, (_, i) => (i === 0 ? 'New Item' : '-'));
+      const tbody = tbl.querySelector('tbody');
+      if (!tbody) return;
+      tbody.insertAdjacentHTML('beforeend', buildEditableRowHtml(defaults.slice(0, colCount)));
+      const newRow = tbody.lastElementChild;
+      const firstCell = newRow && newRow.querySelector ? newRow.querySelector('td[contenteditable="true"]') : null;
+      focusAndScrollEditableEl(firstCell || newRow);
+    }
+
+    function addEditableActionRow() {
+      addEditableTableRow('tblActions');
+    }
+
+    function exportEditedReportToPdf(opts = {}) {
+      if (!isAdminLoggedIn) { openAdminModal(); return null; }
+      const JsPdfCtor = (window.jspdf && window.jspdf.jsPDF) || opts.JsPdfCtor;
+      if (!JsPdfCtor) {
+        alert('PDF library is still loading or blocked offline. You can also click Print -> Save as PDF.');
+        return null;
+      }
+
+      const doc = new JsPdfCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const deptTitle = (document.getElementById('reHeaderDept')?.textContent || 'Department of Health & Family Welfare, U.T. of DNH & DD').trim();
+      const reportTitle = (document.getElementById('reHeaderTitle')?.textContent || 'NQAS Certification Impact Report').trim();
+      const metaLine = (document.getElementById('reHeaderMeta')?.textContent || '').trim();
+
+      let y = drawPdfHeaderBanner(doc, deptTitle, reportTitle, metaLine);
+
+      // Read edited KPI cards from DOM
+      const kpiCards = [...document.querySelectorAll('#reKpiGrid .re-kpi-card')].map((el, i) => {
+        const accents = [[15, 60, 110], [29, 78, 216], [5, 150, 105], [124, 58, 237]];
+        const divs = el.querySelectorAll('div');
+        return {
+          label: divs[0] ? divs[0].textContent.trim() : '',
+          value: divs[1] ? divs[1].textContent.trim() : '',
+          sub: divs[2] ? divs[2].textContent.trim() : '',
+          accent: accents[i % accents.length]
+        };
+      });
+      if (kpiCards.length) y = drawPdfKpiRow(doc, y, kpiCards);
+
+      // Read edited Story bullets from DOM
+      const storyHeadEl = document.querySelector('#reportEditorBody .re-sec-head h3');
+      const storyBullets = [...document.querySelectorAll('#reStoryList .re-bullet-txt')].map(el => el.textContent.trim()).filter(Boolean);
+      if (storyBullets.length) {
+        y = drawPdfSectionHeading(doc, y, storyHeadEl ? storyHeadEl.textContent.trim() : '1. Executive Story');
+        y = drawPdfStoryBox(doc, y, storyBullets);
+      }
+
+      // Include visual charts on Master PDF when visible
+      if (activeReportType === 'master') {
+        const imgTrend = captureCanvasPng('chTrend');
+        const imgChange = captureCanvasPng('chPatChange');
+        if (imgTrend && imgChange) {
+          if (y > doc.internal.pageSize.getHeight() - 56) { doc.addPage(); y = 16; }
+          doc.addImage(imgTrend, 'PNG', 14, y, 88, 40);
+          doc.addImage(imgChange, 'PNG', 108, y, 88, 40);
+          y += 45;
+        }
+      }
+
+      const commonTblStyles = {
+        styles: { font: 'helvetica', fontSize: 7.8, cellPadding: 2.2, textColor: [30, 41, 59] },
+        headStyles: { fillColor: [15, 60, 110], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 7.8 },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+        margin: { left: 14, right: 14, bottom: 20 }
+      };
+      const statusBadgeHook = hookData => {
+        if (hookData.section === 'body' && hookData.column.index === 0) {
+          const val = String(hookData.cell.raw || '').toUpperCase();
+          if (val === 'CRITICAL') hookData.cell.styles.textColor = [185, 28, 28];
+          else if (val === 'HIGH') hookData.cell.styles.textColor = [194, 65, 12];
+          else if (val === 'MODERATE') hookData.cell.styles.textColor = [180, 83, 9];
+          else if (val === 'SUSTAIN') hookData.cell.styles.textColor = [5, 150, 105];
+          hookData.cell.styles.fontStyle = 'bold';
+        }
+      };
+
+      // Read every remaining table section & edited row from DOM
+      const secEls = [...document.querySelectorAll('#reportEditorBody .re-section')];
+      secEls.forEach(secEl => {
+        const h3 = secEl.querySelector('h3');
+        const tbl = secEl.querySelector('table');
+        if (!tbl) return;
+        const headers = [...tbl.querySelectorAll('thead th:not(.re-act-col)')].map(th => pdfSafe(th.textContent));
+        const bodyRows = [...tbl.querySelectorAll('tbody tr')].map(tr =>
+          [...tr.querySelectorAll('td:not(.re-act-col)')].map(td => pdfSafe(td.textContent))
+        ).filter(row => row.length > 0);
+        if (!bodyRows.length) return;
+
+        y = drawPdfSectionHeading(doc, y, h3 ? h3.textContent.trim() : 'Report Table');
+        y = runAutoTable(doc, {
+          ...commonTblStyles,
+          startY: y,
+          head: [headers],
+          body: bodyRows,
+          didParseCell: secEl.dataset.actionTable ? statusBadgeHook : undefined
+        });
+      });
+
+      drawSignOffBlock(doc, y);
+      addNqasPdfFooters(doc);
+
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const nameMap = {
+        master: `NQAS_Master_Executive_Brief_${dateStr}.pdf`,
+        patient: `NQAS_Patient_OOPE_Brief_${dateStr}.pdf`,
+        staff: `NQAS_Staff_Safety_BMW_Brief_${dateStr}.pdf`
+      };
+      doc.save(nameMap[activeReportType] || nameMap.master);
+      return doc;
+    }
+
+    // Escape closes Report Editor or Admin modal
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeEditableReport();
+        closeAdminModal();
+      }
+    });
+
+    // INIT
+    updateAdminUI();
+    loadPublicSnapshot();
+  </script>
+</body>
+
+</html>
