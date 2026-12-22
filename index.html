@@ -11,7 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:ital,wght@1,800&display=swap" rel="stylesheet">
   <style>
     :root {
       --navy: #0f3c6e;
@@ -637,6 +637,7 @@
       overflow-y: auto;
       padding: 0 12px 40px;
     }
+
     .re-toolbar {
       position: sticky;
       top: 0;
@@ -654,6 +655,7 @@
       gap: 10px;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
     }
+
     .re-paper {
       max-width: 980px;
       margin: 0 auto;
@@ -663,6 +665,7 @@
       overflow: hidden;
       color: #0f172a;
     }
+
     .re-header-band {
       background: #0f3c6e;
       color: #ffffff;
@@ -673,6 +676,7 @@
       justify-content: space-between;
       gap: 14px;
     }
+
     .re-dev-badge {
       display: flex;
       align-items: center;
@@ -682,6 +686,7 @@
       border-radius: 10px;
       padding: 6px 11px;
     }
+
     .re-dev-badge img {
       width: 32px;
       height: 32px;
@@ -689,18 +694,24 @@
       object-fit: cover;
       background: #ffffff;
     }
+
     .re-body {
       padding: 20px 24px 26px;
     }
+
     .re-kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 18px;
     }
+
     @media (min-width: 720px) {
-      .re-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .re-kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
+
     .re-kpi-card {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
@@ -708,6 +719,7 @@
       border-radius: 9px;
       padding: 10px 12px;
     }
+
     .re-sec-head {
       display: flex;
       align-items: center;
@@ -717,12 +729,14 @@
       padding-bottom: 4px;
       margin: 18px 0 10px;
     }
+
     .re-sec-head h3 {
       margin: 0;
       font-size: 14px;
       font-weight: 800;
       color: #0f3c6e;
     }
+
     .re-story-box {
       background: #eff6ff;
       border: 1px solid #bfdbfe;
@@ -730,6 +744,7 @@
       border-radius: 8px;
       padding: 12px 14px;
     }
+
     .re-story-list {
       margin: 0;
       padding-left: 18px;
@@ -737,22 +752,26 @@
       flex-direction: column;
       gap: 7px;
     }
+
     .re-story-item {
       font-size: 13px;
       line-height: 1.45;
       color: #1e293b;
     }
+
     .re-story-row {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 8px;
     }
+
     .re-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 12px;
     }
+
     .re-table th {
       background: #0f3c6e;
       color: #ffffff;
@@ -761,12 +780,17 @@
       font-size: 11px;
       font-weight: 700;
     }
+
     .re-table td {
       border-bottom: 1px solid #e2e8f0;
       padding: 7px 9px;
       vertical-align: top;
     }
-    .re-table tr:nth-child(even) td { background: #f8fafc; }
+
+    .re-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
     .re-del-btn {
       border: 1px solid #fecaca;
       background: #fef2f2;
@@ -782,6 +806,7 @@
       justify-content: center;
       flex-shrink: 0;
     }
+
     .re-mini-btn {
       border: 1px solid #bfdbfe;
       background: #eff6ff;
@@ -792,11 +817,13 @@
       font-weight: 700;
       cursor: pointer;
     }
+
     [contenteditable="true"]:focus {
       outline: 2px solid #60a5fa;
       background: #fefce8;
       border-radius: 4px;
     }
+
     .re-signoff-grid {
       margin-top: 22px;
       display: grid;
@@ -808,6 +835,7 @@
       padding: 14px 16px;
       page-break-inside: avoid;
     }
+
     .re-sign-col {
       display: flex;
       flex-direction: column;
@@ -815,18 +843,21 @@
       font-size: 11.5px;
       color: #334155;
     }
+
     .re-sign-title {
       font-size: 12px;
       font-weight: 800;
       color: #0f3c6e;
       margin-bottom: 18px;
     }
+
     .re-sign-line {
       border-bottom: 1px solid #64748b;
       height: 16px;
       font-size: 10.5px;
       color: #64748b;
     }
+
     .re-doc-footer {
       margin-top: 16px;
       padding-top: 10px;
@@ -837,14 +868,19 @@
       font-size: 11px;
       color: #475569;
     }
+
     @media print {
-      body.report-editor-open > *:not(#reportEditorOverlay) { display: none !important; }
+      body.report-editor-open>*:not(#reportEditorOverlay) {
+        display: none !important;
+      }
+
       body.report-editor-open #reportEditorOverlay {
         position: static;
         background: #ffffff;
         padding: 0;
         overflow: visible;
       }
+
       body.report-editor-open .re-paper {
         box-shadow: none;
         border-radius: 0;
@@ -857,10 +893,12 @@
       display: flex;
       flex-direction: column;
     }
+
     .container {
       width: 100%;
       flex: 1;
     }
+
     .header-logo {
       height: 46px;
       width: auto;
@@ -871,6 +909,7 @@
       border: 1px solid var(--border);
       background: #ffffff;
     }
+
     .site-footer {
       background: #ffffff;
       border-top: 2px solid #cbd5e1;
@@ -878,6 +917,7 @@
       margin-top: auto;
       text-align: center;
     }
+
     .footer-brand {
       display: inline-flex;
       align-items: center;
@@ -888,12 +928,101 @@
       color: var(--navy);
       margin: 0;
     }
+
     .footer-logo {
       height: 26px;
       width: 26px;
       object-fit: contain;
       border-radius: 5px;
     }
+
+    /* AKS Personal Creator Monogram Badge */
+    .site-footer { position: relative; }
+    .aks-creator-badge {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 10px 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0f3c6e 0%, #1d4ed8 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 2px 7px rgba(15, 60, 110, 0.30), 0 0 0 1px rgba(15, 60, 110, 0.22);
+      color: #ffffff;
+      font-family: 'Montserrat', 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      font-style: italic;
+      letter-spacing: 0.08em;
+      line-height: 1.25;
+      cursor: default;
+      user-select: none;
+      z-index: 5;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .aks-creator-badge:hover {
+      transform: translateY(-56%) scale(1.06);
+      box-shadow: 0 5px 14px rgba(29, 78, 216, 0.40), 0 0 0 1px rgba(29, 78, 216, 0.35);
+      filter: brightness(1.08);
+    }
+    .aks-creator-badge::before {
+      content: attr(data-tooltip);
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 9px);
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-style: normal;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .aks-creator-badge::after {
+      content: "";
+      position: absolute;
+      right: 14px;
+      bottom: calc(100% + 3px);
+      border: 6px solid transparent;
+      border-top-color: #0f172a;
+      border-bottom: 0;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .aks-creator-badge:hover::before,
+    .aks-creator-badge:hover::after {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (max-width: 640px) {
+      .aks-creator-badge {
+        position: relative;
+        right: auto;
+        top: auto;
+        transform: none;
+        margin: 8px auto 0;
+        display: inline-flex;
+      }
+      .aks-creator-badge:hover { transform: scale(1.05); }
+      .aks-creator-badge::before { right: 50%; transform: translate(50%, 4px); }
+      .aks-creator-badge::after { right: 50%; transform: translate(50%, 4px); }
+      .aks-creator-badge:hover::before,
+      .aks-creator-badge:hover::after { transform: translate(50%, 0); }
+    }
+    @media print { .aks-creator-badge { display: none !important; } }
   </style>
 </head>
 
@@ -1271,6 +1400,7 @@
       <img src="./abdm-logo.jpg" alt="ABDM Logo" class="footer-logo" onerror="this.src=PMU_ABDM_LOGO_B64">
       <span>Developed by: PMU, ABDM DNH and DD</span>
     </p>
+    <span class="aks-creator-badge no-print" data-tooltip="Designed &amp; Built by Atul Kumar Sharma" title="Designed &amp; Built by Atul Kumar Sharma" aria-label="Designed &amp; Built by Atul Kumar Sharma">AKS</span>
   </footer>
 
   <!-- EDITABLE HTML REPORT VIEWER & PDF EXPORTER (ADMIN ONLY) -->
@@ -1278,25 +1408,31 @@
     <div class="re-toolbar no-print">
       <div style="display:flex; flex-direction:column; gap:2px;">
         <strong style="font-size:13px;"><i class="fa-solid fa-pen-to-square"></i> Editable HTML Report Preview</strong>
-        <span style="font-size:11px; color:#bfdbfe;">Click any heading, story point, KPI, or table cell to edit. Use &times; or + Add Row to adjust before downloading PDF.</span>
+        <span style="font-size:11px; color:#bfdbfe;">Click any heading, story point, KPI, or table cell to edit. Use
+          &times; or + Add Row to adjust before downloading PDF.</span>
       </div>
       <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px;">
-        <button type="button" class="btn btn-outline" style="background:#ffffff; padding:6px 10px;" onclick="addEditableStoryBullet()">
+        <button type="button" class="btn btn-outline" style="background:#ffffff; padding:6px 10px;"
+          onclick="addEditableStoryBullet()">
           <i class="fa-solid fa-plus"></i> Add Story Point
         </button>
-        <button type="button" class="btn btn-outline" style="background:#ffffff; color:#0f3c6e; padding:6px 10px;" onclick="addEditableActionRow()">
+        <button type="button" class="btn btn-outline" style="background:#ffffff; color:#0f3c6e; padding:6px 10px;"
+          onclick="addEditableActionRow()">
           <i class="fa-solid fa-plus"></i> Add Action Row
         </button>
-        <button type="button" class="btn btn-outline" style="background:#ffffff; padding:6px 10px;" onclick="resetEditableReport()">
+        <button type="button" class="btn btn-outline" style="background:#ffffff; padding:6px 10px;"
+          onclick="resetEditableReport()">
           <i class="fa-solid fa-rotate-left"></i> Reset
         </button>
         <button type="button" class="btn btn-green" style="padding:6px 12px;" onclick="exportEditedReportToPdf()">
           <i class="fa-solid fa-file-pdf"></i> Download PDF
         </button>
-        <button type="button" class="btn btn-outline" style="background:#ffffff; padding:6px 10px;" onclick="window.print()">
+        <button type="button" class="btn btn-outline" style="background:#ffffff; padding:6px 10px;"
+          onclick="window.print()">
           <i class="fa-solid fa-print"></i> Print
         </button>
-        <button type="button" class="btn btn-danger-outline" style="background:#ffffff; padding:6px 10px;" onclick="closeEditableReport()">
+        <button type="button" class="btn btn-danger-outline" style="background:#ffffff; padding:6px 10px;"
+          onclick="closeEditableReport()">
           &times; Close
         </button>
       </div>
@@ -1306,15 +1442,21 @@
       <div class="tricolor"></div>
       <div class="re-header-band">
         <div style="min-width:0; flex:1;">
-          <h2 id="reHeaderDept" contenteditable="true" style="margin:0; font-size:17px; font-weight:800; color:#ffffff;">Department of Health &amp; Family Welfare, U.T. of DNH &amp; DD</h2>
-          <div id="reHeaderTitle" contenteditable="true" style="font-size:13px; font-weight:700; color:#dbeafe; margin-top:3px;"></div>
+          <h2 id="reHeaderDept" contenteditable="true"
+            style="margin:0; font-size:17px; font-weight:800; color:#ffffff;">Department of Health &amp; Family Welfare,
+            U.T. of DNH &amp; DD</h2>
+          <div id="reHeaderTitle" contenteditable="true"
+            style="font-size:13px; font-weight:700; color:#dbeafe; margin-top:3px;"></div>
           <div id="reHeaderMeta" contenteditable="true" style="font-size:11px; color:#bfdbfe; margin-top:4px;"></div>
         </div>
         <div class="re-dev-badge">
           <img id="reHeaderLogo" src="./abdm-logo.jpg" alt="ABDM Logo" onerror="this.src=PMU_ABDM_LOGO_B64">
           <div style="line-height:1.2;">
-            <div style="font-size:9.5px; text-transform:uppercase; letter-spacing:0.04em; color:#bfdbfe; font-weight:700;">Developed by</div>
-            <div contenteditable="true" style="font-size:11.5px; font-weight:800; color:#ffffff;">PMU, ABDM DNH and DD</div>
+            <div
+              style="font-size:9.5px; text-transform:uppercase; letter-spacing:0.04em; color:#bfdbfe; font-weight:700;">
+              Developed by</div>
+            <div contenteditable="true" style="font-size:11.5px; font-weight:800; color:#ffffff;">PMU, ABDM DNH and DD
+            </div>
           </div>
         </div>
       </div>
@@ -2612,8 +2754,8 @@
           /19\.|20\.|21\./.test(d.label)
             ? 'Enforce 2-hourly toilet Swachhata checklist, safe drinking water refilling log, and shaded patient seating review.'
             : /10\./.test(d.label)
-            ? 'Streamline OPD registration queues with token callouts / Scan & Share QR pre-registration to cut wait time.'
-            : `Conduct root-cause facility walk-through on "${d.label.replace(/^\d+\.\s*/, '')}" and track 30-day re-audit.`,
+              ? 'Streamline OPD registration queues with token callouts / Scan & Share QR pre-registration to cut wait time.'
+              : `Conduct root-cause facility walk-through on "${d.label.replace(/^\d+\.\s*/, '')}" and track 30-day re-audit.`,
           'MOIC / Facility In-Charge'
         );
       });
@@ -2656,8 +2798,8 @@
           /23\.|24\./.test(d.label)
             ? 'Conduct quarterly fire extinguisher & mock evacuation drill; review staff safety lighting and duty-room locks.'
             : /12\.|13\./.test(d.label)
-            ? 'Replenish PPE buffer stock and calibrate/repair non-functional clinical equipment under AMC.'
-            : `Address facility gap on "${d.label.replace(/^\d+\.\s*/, '')}" in monthly review meeting.`,
+              ? 'Replenish PPE buffer stock and calibrate/repair non-functional clinical equipment under AMC.'
+              : `Address facility gap on "${d.label.replace(/^\d+\.\s*/, '')}" in monthly review meeting.`,
           'Facility Manager / DQAC'
         );
       });
@@ -2709,7 +2851,7 @@
           if (PMU_ABDM_LOGO_B64) {
             doc.addImage(PMU_ABDM_LOGO_B64, 'JPEG', 14, pageH - 12.8, 8.2, 8.2);
           }
-        } catch (_) {}
+        } catch (_) { }
 
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(8.5);
@@ -2737,7 +2879,7 @@
         if (PMU_ABDM_LOGO_B64) {
           doc.addImage(PMU_ABDM_LOGO_B64, 'JPEG', pageW - 24, 5.2, 10, 10);
         }
-      } catch (_) {}
+      } catch (_) { }
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(7.2);
       doc.setTextColor(191, 219, 254);
