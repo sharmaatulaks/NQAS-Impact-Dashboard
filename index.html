@@ -11,7 +11,9 @@
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:ital,wght@1,800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:ital,wght@1,800&display=swap"
+    rel="stylesheet">
   <style>
     :root {
       --navy: #0f3c6e;
@@ -937,7 +939,10 @@
     }
 
     /* AKS Personal Creator Monogram Badge */
-    .site-footer { position: relative; }
+    .site-footer {
+      position: relative;
+    }
+
     .aks-creator-badge {
       position: absolute;
       right: 16px;
@@ -963,11 +968,13 @@
       z-index: 5;
       transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
     }
+
     .aks-creator-badge:hover {
       transform: translateY(-56%) scale(1.06);
       box-shadow: 0 5px 14px rgba(29, 78, 216, 0.40), 0 0 0 1px rgba(29, 78, 216, 0.35);
       filter: brightness(1.08);
     }
+
     .aks-creator-badge::before {
       content: attr(data-tooltip);
       position: absolute;
@@ -989,6 +996,7 @@
       transform: translateY(4px);
       transition: opacity 0.18s ease, transform 0.18s ease;
     }
+
     .aks-creator-badge::after {
       content: "";
       position: absolute;
@@ -1002,11 +1010,13 @@
       transform: translateY(4px);
       transition: opacity 0.18s ease, transform 0.18s ease;
     }
+
     .aks-creator-badge:hover::before,
     .aks-creator-badge:hover::after {
       opacity: 1;
       transform: translateY(0);
     }
+
     @media (max-width: 640px) {
       .aks-creator-badge {
         position: relative;
@@ -1016,14 +1026,43 @@
         margin: 8px auto 0;
         display: inline-flex;
       }
-      .aks-creator-badge:hover { transform: scale(1.05); }
-      .aks-creator-badge::before { right: 50%; transform: translate(50%, 4px); }
-      .aks-creator-badge::after { right: 50%; transform: translate(50%, 4px); }
+
+      .aks-creator-badge:hover {
+        transform: scale(1.05);
+      }
+
+      .aks-creator-badge::before {
+        right: 50%;
+        transform: translate(50%, 4px);
+      }
+
+      .aks-creator-badge::after {
+        right: 50%;
+        transform: translate(50%, 4px);
+      }
+
       .aks-creator-badge:hover::before,
-      .aks-creator-badge:hover::after { transform: translate(50%, 0); }
+      .aks-creator-badge:hover::after {
+        transform: translate(50%, 0);
+      }
     }
-    @media print { .aks-creator-badge { display: none !important; } }
+
+    @media print {
+      .aks-creator-badge {
+        display: none !important;
+      }
+    }
   </style>
+  <!-- PWA / Add to Home Screen -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="NQAS Impact">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <script src="./pwa-install.js" defer></script>
 </head>
 
 <body>
@@ -1400,7 +1439,9 @@
       <img src="./abdm-logo.jpg" alt="ABDM Logo" class="footer-logo" onerror="this.src=PMU_ABDM_LOGO_B64">
       <span>Developed by: PMU, ABDM DNH and DD</span>
     </p>
-    <span class="aks-creator-badge no-print" data-tooltip="Designed &amp; Built by Atul Kumar Sharma" title="Designed &amp; Built by Atul Kumar Sharma" aria-label="Designed &amp; Built by Atul Kumar Sharma">AKS</span>
+    <span class="aks-creator-badge no-print" data-tooltip="Designed &amp; Built by Atul Kumar Sharma"
+      title="Designed &amp; Built by Atul Kumar Sharma"
+      aria-label="Designed &amp; Built by Atul Kumar Sharma">AKS</span>
   </footer>
 
   <!-- EDITABLE HTML REPORT VIEWER & PDF EXPORTER (ADMIN ONLY) -->
