@@ -1052,7 +1052,32 @@
         display: none !important;
       }
     }
-  </style>
+  
+/* Mobile-safe AKS Tooltip Override (wraps & never clips off screen!) */
+@media (max-width: 640px) {
+  .aks-creator-badge::before {
+    right: 0 !important;
+    left: auto !important;
+    max-width: min(260px, calc(100vw - 32px)) !important;
+    white-space: normal !important;
+    text-align: center !important;
+    line-height: 1.35 !important;
+    transform: translateY(4px) !important;
+  }
+  .aks-creator-badge::after {
+    right: 18px !important;
+    left: auto !important;
+    transform: translateY(4px) !important;
+  }
+  .aks-creator-badge:hover::before,
+  .aks-creator-badge:focus::before,
+  .aks-creator-badge:hover::after,
+  .aks-creator-badge:focus::after {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
+}
+</style>
   <!-- PWA / Add to Home Screen -->
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#0f766e">
